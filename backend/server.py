@@ -8,11 +8,12 @@ from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
-import os, io, json, base64, logging, uuid, bcrypt, jwt
+import os, io, json, base64, logging, uuid, bcrypt, jwt, asyncio
 from datetime import datetime, timezone, timedelta
 from PIL import Image
 from gallery_manifest import publish_gallery_manifest
 from cloudinary_media import upload_image, delete_image
+from cloudinary_media import configured as cloudinary_configured
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
@@ -289,6 +290,75 @@ async def delete_media(media_id: str, admin=Depends(get_admin)):
             cloudinary_deleted = False
     catalog_updated = await publish_gallery_manifest(db.media)
     return {"deleted": True, "catalog_updated": catalog_updated, "cloudinary_deleted": cloudinary_deleted}
+
+@api_router.get("/admin/media/storage-summary")
+async def media_storage_summary(admin=Depends(get_admin)):
+    docs = await db.media.find({}, {"_id": 0, "data": 1, "category": 1, "cloudinary_url": 1}).to_list(2000)
+    summary = {}
+    total_bytes = 0
+    for doc in docs:
+        encoded = doc.get("data", "")
+        size = max(0, (len(encoded) * 3 // 4) - encoded.count("="))
+        category = str(doc.get("category", ""))
+        bucket = summary.setdefault(category, {"count": 0, "bytes": 0, "migrated": 0})
+        bucket["count"] += 1
+        bucket["bytes"] += size
+        bucket["migrated"] += 1 if doc.get("cloudinary_url") else 0
+        total_bytes += size
+    return {
+        "images": len(docs),
+        "base64_decoded_bytes": total_bytes,
+        "base64_decoded_mib": round(total_bytes / (1024 * 1024), 2),
+        "cloudinary_configured": cloudinary_configured(),
+        "categories": summary,
+    }
+
+
+@api_router.post("/admin/media/migrate-cloudinary")
+async def migrate_media_to_cloudinary(admin=Depends(get_admin)):
+    if not cloudinary_configured():
+        raise HTTPException(503, "Cloudinary ainda não está configurado")
+    docs = await db.media.find(
+        {"cloudinary_url": {"$exists": False}, "data": {"$exists": True}},
+        {"_id": 0, "id": 1, "category": 1, "data": 1},
+    ).to_list(2000)
+    semaphore = asyncio.Semaphore(3)
+
+    async def migrate_one(doc):
+        async with semaphore:
+            raw = base64.b64decode(doc["data"])
+            asset = await upload_image(
+                raw,
+                f"senhorita-m/{doc.get('category', 'galeria')}/{doc['id']}",
+            )
+            if not asset:
+                return False
+            result = await db.media.update_one(
+                {"id": doc["id"]},
+                {"$set": {
+                    "cloudinary_url": asset["url"],
+                    "cloudinary_public_id": asset["public_id"],
+                    "cloudinary_version": asset.get("version"),
+                    "cloudinary_bytes": asset.get("bytes"),
+                }},
+            )
+            return result.matched_count == 1
+
+    results = await asyncio.gather(
+        *(migrate_one(doc) for doc in docs),
+        return_exceptions=True,
+    )
+    migrated = sum(result is True for result in results)
+    failed = len(results) - migrated
+    catalog_updated = await publish_gallery_manifest(db.media)
+    return {
+        "found": len(docs),
+        "migrated": migrated,
+        "failed": failed,
+        "catalog_updated": catalog_updated,
+        "mongodb_originals_preserved": True,
+    }
+
 
 @api_router.put("/admin/media/order")
 async def reorder_media(input: OrderInput, admin=Depends(get_admin)):
