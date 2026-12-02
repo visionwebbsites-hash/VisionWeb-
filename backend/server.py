@@ -17,7 +17,16 @@ from cloudinary_media import configured as cloudinary_configured
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+configured_db_name = os.environ['DB_NAME']
+# Render PR previews inherit production environment variables. Keep all preview
+# reads and writes isolated in a separate MongoDB database on the same cluster.
+is_render_preview = os.environ.get('IS_PULL_REQUEST', '').strip().lower() == 'true'
+preview_db_name = os.environ.get('PREVIEW_DB_NAME', '').strip()
+if is_render_preview:
+    db_name = preview_db_name or f"{configured_db_name}_preview"
+else:
+    db_name = configured_db_name
+db = client[db_name]
 
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
