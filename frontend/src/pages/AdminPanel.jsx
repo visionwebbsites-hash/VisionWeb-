@@ -108,6 +108,11 @@ function GalleryTab() {
     api.get(`/media?category=${cat}`).then((res) => setItems(res.data.items || [])).catch(() => {});
   }, [cat]);
 
+  const catalogResultMessage = (data, successMessage) =>
+    data?.catalog_updated === false
+      ? `${successMessage} Atenção: o catálogo público não foi atualizado; as galerias do site podem não refletir esta alteração até a sincronização.`
+      : successMessage;
+
   useEffect(load, [load]);
 
   const upload = async (e) => {
@@ -121,11 +126,11 @@ function GalleryTab() {
       fd.append("category", cat);
       fd.append("featured", makeFeatured ? "true" : "false");
       if (cat === "estetica") fd.append("procedure", procedure);
-      await api.post("/admin/media", fd);
+      const { data } = await api.post("/admin/media", fd);
       setFile(null);
       setMakeFeatured(false);
       e.target.reset();
-      setMsg("Foto enviada com sucesso.");
+      setMsg(catalogResultMessage(data, "Foto enviada com sucesso."));
       load();
     } catch (err) {
       setMsg(formatApiError(err.response?.data?.detail));
@@ -142,8 +147,8 @@ function GalleryTab() {
     try {
       const fd = new FormData();
       fd.append("file", replacement);
-      await api.put(`/admin/media/${media.id}/file`, fd);
-      setMsg("Foto substituída. Categoria e posição preservadas.");
+      const { data } = await api.put(`/admin/media/${media.id}/file`, fd);
+      setMsg(catalogResultMessage(data, "Foto substituída. Categoria e posição preservadas."));
       load();
     } catch (err) {
       setMsg(formatApiError(err.response?.data?.detail));
@@ -159,21 +164,32 @@ function GalleryTab() {
     if (j < 0 || j >= arr.length) return;
     [arr[i], arr[j]] = [arr[j], arr[i]];
     setItems(arr);
-    await api.put("/admin/media/order", { ordered_ids: arr.map((m) => m.id) }).catch(() => {});
+    try {
+      const { data } = await api.put("/admin/media/order", { ordered_ids: arr.map((m) => m.id) });
+      setMsg(catalogResultMessage(data, "Ordem das fotos atualizada."));
+    } catch (err) {
+      setMsg(formatApiError(err.response?.data?.detail));
+      load();
+    }
   };
 
   const del = async (id) => {
     if (!window.confirm("Excluir esta foto definitivamente?")) return;
-    await api.delete(`/admin/media/${id}`).catch(() => {});
-    load();
+    try {
+      const { data } = await api.delete(`/admin/media/${id}`);
+      setMsg(catalogResultMessage(data, "Foto excluída."));
+      load();
+    } catch (err) {
+      setMsg(formatApiError(err.response?.data?.detail));
+    }
   };
 
   const markFeatured = async (id) => {
     setBusy(true);
     setMsg("");
     try {
-      await api.put(`/admin/media/${id}/feature`);
-      setMsg("Imagem de destaque atualizada.");
+      const { data } = await api.put(`/admin/media/${id}/feature`);
+      setMsg(catalogResultMessage(data, "Imagem de destaque atualizada."));
       load();
     } catch (err) {
       setMsg(formatApiError(err.response?.data?.detail));
