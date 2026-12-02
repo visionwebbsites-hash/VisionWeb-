@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, MapPin, X } from "lucide-react";
 import { api, API } from "../lib/api";
+import { loadGalleryItems } from "../lib/galleryManifest";
 import { ADDRESS, SERVICES, trackWhatsAppConversion, waLinkForCategory } from "../data/site";
 import { Seo } from "../components/Seo";
 import { Header } from "../components/Header";
@@ -48,7 +49,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
       : null;
   const featuredImage = items.find((item) => item.featured);
   const highlightImage = featuredImage?.url
-    ? `${BASE}${featuredImage.url}`
+    ? featuredImage.url
     : staticHighlightImage;
   const galleryItems = items.filter((item) => !item.featured);
   const bookLink = waLinkForCategory(category);
@@ -65,9 +66,9 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
     setLoadError(false);
     const load = async (attempt = 0) => {
       try {
-        const res = await api.get(`/media?category=${category}`, { signal: controller.signal, timeout: 35000 });
+        const loaded = await loadGalleryItems(category, { signal: controller.signal });
         if (disposed) return;
-        setItems(res.data.items || []);
+        setItems(loaded);
         setLoading(false);
       } catch {
         if (disposed) return;
@@ -212,10 +213,11 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
                     aria-label={`Ampliar foto ${i + 1} de ${title}`}
                   >
                     <img
-                      src={`${BASE}${m.url}${m.updated_at ? `?v=${encodeURIComponent(m.updated_at)}` : ""}`}
+                      src={`${m.url}${m.updated_at ? `?v=${encodeURIComponent(m.updated_at)}` : ""}`}
                       alt={photoAlt(m, i, title)}
                       className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                      loading="lazy"
+                      loading={i === 0 ? "eager" : "lazy"}
+                      fetchPriority={i === 0 ? "high" : "auto"}
                       decoding="async"
                     />
                   </button>
