@@ -1,6 +1,8 @@
 import base64
+import hashlib
 import json
 import os
+import time
 from datetime import datetime, timezone
 from urllib.parse import quote
 
@@ -30,21 +32,20 @@ def _public_item(doc: dict) -> dict:
     return item
 
 
-async def publish_gallery_manifest(media_collection) -> bool:
-    token = os.environ.get("GALLERY_MANIFEST_GITHUB_TOKEN", "").strip()
-    branch = os.environ.get("GALLERY_MANIFEST_BRANCH", "").strip()
-    if not token or not branch:
-        return False
+def _cloudinary_signature(params: dict[str, str], api_secret: str) -> str:
+    to_sign = "&".join(f"{key}={params[key]}" for key in sorted(params))
+    return hashlib.sha1(f"{to_sign}{api_secret}".encode("utf-8")).hexdigest()
 
-    repository = os.environ.get(
-        "GALLERY_MANIFEST_REPOSITORY",
-        "visionwebbsites-hash/VisionWeb-",
+
+async def publish_gallery_manifest(media_collection) -> bool:
+    cloud = os.environ.get("CLOUDINARY_CLOUD_NAME", "").strip()
+    api_key = os.environ.get("CLOUDINARY_API_KEY", "").strip()
+    api_secret = os.environ.get("CLOUDINARY_API_SECRET", "").strip()
+    public_id = os.environ.get(
+        "CLOUDINARY_GALLERY_MANIFEST_PUBLIC_ID",
+        "senhorita-m/gallery-manifest.json",
     ).strip()
-    path = os.environ.get(
-        "GALLERY_MANIFEST_PATH",
-        "frontend/public/gallery-manifest.json",
-    ).strip()
-    if not repository or not path or "/" not in repository:
+    if not cloud or not api_key or not api_secret or not public_id.endswith(".json"):
         return False
 
     docs = await media_collection.find(
@@ -63,33 +64,28 @@ async def publish_gallery_manifest(media_collection) -> bool:
         "updatedAt": datetime.now(timezone.utc).isoformat(),
         "categories": categories,
     }
-    encoded = base64.b64encode(
-        json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    ).decode("ascii")
-    url = f"https://api.github.com/repos/{repository}/contents/{path}"
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "Authorization": f"Bearer {token}",
-        "X-GitHub-Api-Version": "2022-11-28",
+    raw = json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    timestamp = str(int(time.time()))
+    params = {
+        "invalidate": "true",
+        "overwrite": "true",
+        "public_id": public_id,
+        "timestamp": timestamp,
     }
+    data = {
+        **params,
+        "api_key": api_key,
+        "signature": _cloudinary_signature(params, api_secret),
+    }
+    endpoint = f"https://api.cloudinary.com/v1_1/{cloud}/raw/upload"
 
     try:
-        async with httpx.AsyncClient(timeout=12.0) as client:
-            current = await client.get(url, headers=headers, params={"ref": branch})
-            sha = None
-            if current.status_code == 200:
-                sha = current.json().get("sha")
-            elif current.status_code != 404:
-                current.raise_for_status()
-
-            payload = {
-                "message": "Refresh public gallery manifest",
-                "content": encoded,
-                "branch": branch,
-            }
-            if sha:
-                payload["sha"] = sha
-            response = await client.put(url, headers=headers, json=payload)
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.post(
+                endpoint,
+                data=data,
+                files={"file": ("gallery-manifest.json", raw, "application/json")},
+            )
             response.raise_for_status()
             return True
     except Exception:
