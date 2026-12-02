@@ -33,6 +33,11 @@ if is_render_preview:
 else:
     db_name = configured_db_name
 db = client[db_name]
+CLOUDINARY_MEDIA_PREFIX = "senhorita-m-preview" if is_render_preview else "senhorita-m"
+
+def cloudinary_media_public_id(category: str, media_id: str) -> str:
+    safe_category = str(category or "galeria").strip().replace("/", "-")
+    return f"{CLOUDINARY_MEDIA_PREFIX}/{safe_category}/{media_id}"
 
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
@@ -230,7 +235,7 @@ async def upload_media(
         await db.media.update_many({"category": category}, {"$unset": {"featured": ""}})
     media_id = str(uuid.uuid4())
     try:
-        cloudinary_asset = await upload_image(raw, f"senhorita-m/{category}/{media_id}")
+        cloudinary_asset = await upload_image(raw, cloudinary_media_public_id(category, media_id))
     except Exception:
         raise HTTPException(502, "Não foi possível enviar a imagem para o armazenamento de fotos")
     doc = {
@@ -264,7 +269,7 @@ async def replace_media(media_id: str, file: UploadFile = File(...), admin=Depen
     try:
         cloudinary_asset = await upload_image(
             raw,
-            current.get("cloudinary_public_id") or f"senhorita-m/{current.get('category', 'galeria')}/{media_id}",
+            current.get("cloudinary_public_id") or cloudinary_media_public_id(current.get("category", "galeria"), media_id),
         )
     except Exception:
         raise HTTPException(502, "Não foi possível atualizar a imagem no armazenamento de fotos")
@@ -333,6 +338,21 @@ async def media_storage_summary(admin=Depends(get_admin)):
 async def migrate_media_to_cloudinary(admin=Depends(get_admin)):
     if not cloudinary_configured():
         raise HTTPException(503, "Cloudinary ainda não está configurado")
+    if not is_render_preview and os.environ.get("ALLOW_CLOUDINARY_MIGRATION", "").lower() != "true":
+        raise HTTPException(403, "Migração desabilitada fora do ambiente Preview")
+
+    # Preview reads production media only as a source and writes all copies
+    # and Cloudinary references exclusively into its isolated database.
+    source_collection = client[configured_db_name].media if is_render_preview else db.media
+    if is_render_preview:
+        source_docs = await source_collection.find({}, {"_id": 0}).to_list(2000)
+        for source_doc in source_docs:
+            await db.media.update_one(
+                {"id": source_doc.get("id")},
+                {"$setOnInsert": source_doc},
+                upsert=True,
+            )
+
     docs = await db.media.find(
         {"cloudinary_url": {"$exists": False}, "data": {"$exists": True}},
         {"_id": 0, "id": 1, "category": 1, "data": 1},
@@ -344,7 +364,7 @@ async def migrate_media_to_cloudinary(admin=Depends(get_admin)):
             raw = base64.b64decode(doc["data"])
             asset = await upload_image(
                 raw,
-                f"senhorita-m/{doc.get('category', 'galeria')}/{doc['id']}",
+                cloudinary_media_public_id(doc.get("category", "galeria"), doc["id"]),
             )
             if not asset:
                 return False
@@ -371,9 +391,9 @@ async def migrate_media_to_cloudinary(admin=Depends(get_admin)):
         "migrated": migrated,
         "failed": failed,
         "catalog_updated": catalog_updated,
+        "source": "production-read-only" if is_render_preview else "current_database",
         "mongodb_originals_preserved": True,
     }
-
 
 @api_router.put("/admin/media/order")
 async def reorder_media(input: OrderInput, admin=Depends(get_admin)):
