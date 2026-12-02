@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Flower2, MapPin } from "lucide-react";
-import { API } from "../lib/api";
-import { loadGalleryItems } from "../lib/galleryManifest";
+import { loadGalleryItems, optimizeImageUrl, responsiveImageSrcSet, galleryImageFallback } from "../lib/galleryManifest";
 import { ADDRESS, ESTETICA_PROCEDURES, trackWhatsAppConversion, waLinkForCategory } from "../data/site";
 import { Seo } from "../components/Seo";
 import { Header } from "../components/Header";
@@ -10,8 +9,6 @@ import { Footer } from "../components/Footer";
 import { FinalCta } from "../components/FinalCta";
 import { Reveal } from "../components/Reveal";
 import { WhatsAppIcon } from "../components/WhatsAppIcon";
-
-const BASE = API.replace(/\/api$/, "");
 
 export default function EsteticaPage() {
   const [items, setItems] = useState([]);
@@ -113,7 +110,16 @@ export default function EsteticaPage() {
             <Reveal delay={0.18}>
               <div className="overflow-hidden rounded-[2rem] border border-[#ECCEC8] shadow-[0_24px_60px_-28px_rgba(44,24,16,0.35)]">
                 <img
-                  src={highlightImage}
+                  src={optimizeImageUrl(highlightImage, 1400)}
+                  srcSet={responsiveImageSrcSet(highlightImage)}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  onError={(event) => {
+                    const fallback = galleryImageFallback(featuredImage);
+                    if (!fallback || event.currentTarget.dataset.fallback === "used") return;
+                    event.currentTarget.dataset.fallback = "used";
+                    event.currentTarget.removeAttribute("srcset");
+                    event.currentTarget.src = fallback;
+                  }}
                   alt="Atendimento profissional de massagem e bem-estar no espaço de estética da Senhorita M"
                   className="aspect-[16/9] w-full object-cover"
                   fetchPriority="high"
@@ -139,7 +145,16 @@ export default function EsteticaPage() {
                     >
                       {media ? (
                         <img
-                          src={`${media.url}${media.updated_at ? `?v=${encodeURIComponent(media.updated_at)}` : ""}`}
+                          src={optimizeImageUrl(media.url, 960)}
+                          srcSet={responsiveImageSrcSet(media.url)}
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          onError={(event) => {
+                            const fallback = galleryImageFallback(media);
+                            if (!fallback || event.currentTarget.dataset.fallback === "used") return;
+                            event.currentTarget.dataset.fallback = "used";
+                            event.currentTarget.removeAttribute("srcset");
+                            event.currentTarget.src = fallback;
+                          }}
                           alt={`Imagem ilustrativa de ${p.name}`}
                           className="aspect-[4/3] w-full object-cover"
                           loading={i === 0 ? "eager" : "lazy"}
