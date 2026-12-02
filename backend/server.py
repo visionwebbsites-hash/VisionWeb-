@@ -8,10 +8,11 @@ from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
-import os, io, base64, logging, uuid, bcrypt, jwt
+import os, io, json, base64, logging, uuid, bcrypt, jwt
 from datetime import datetime, timezone, timedelta
 from PIL import Image
 from gallery_manifest import publish_gallery_manifest
+from cloudinary_media import upload_image, delete_image
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
@@ -128,7 +129,7 @@ async def create_lead(input: LeadCreate):
 async def list_media(category: str):
     items = await db.media.find({"category": category}, {"_id": 0, "data": 0}).sort("order", 1).to_list(500)
     for m in items:
-        m["url"] = f"/api/media/file/{m['id']}"
+        m["url"] = m.get("cloudinary_url") or f"/api/media/file/{m['id']}"
     return Response(
         content=json.dumps({"items": items}, ensure_ascii=False),
         media_type="application/json",
@@ -211,8 +212,13 @@ async def upload_media(
     count = await db.media.count_documents({"category": category})
     if featured:
         await db.media.update_many({"category": category}, {"$unset": {"featured": ""}})
+    media_id = str(uuid.uuid4())
+    try:
+        cloudinary_asset = await upload_image(raw, f"senhorita-m/{category}/{media_id}")
+    except Exception:
+        raise HTTPException(502, "Não foi possível enviar a imagem para o armazenamento de fotos")
     doc = {
-        "id": str(uuid.uuid4()),
+        "id": media_id,
         "category": category,
         "procedure": procedure,
         "filename": file.filename,
@@ -222,6 +228,9 @@ async def upload_media(
         "featured": featured,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
+    if cloudinary_asset:
+        doc["cloudinary_url"] = cloudinary_asset["url"]
+        doc["cloudinary_public_id"] = cloudinary_asset["public_id"]
     await db.media.insert_one(doc)
     catalog_updated = await publish_gallery_manifest(db.media)
     return {"id": doc["id"], "category": category, "procedure": procedure, "order": count, "url": f"/api/media/file/{doc['id']}", "catalog_updated": catalog_updated}
@@ -229,14 +238,28 @@ async def upload_media(
 @api_router.put("/admin/media/{media_id}/file")
 async def replace_media(media_id: str, file: UploadFile = File(...), admin=Depends(get_admin)):
     # Validate the new file before changing any stored image. Keep its category and order.
+    current = await db.media.find_one({"id": media_id})
+    if not current:
+        raise HTTPException(404, "Mídia não encontrada")
     try:
         raw = optimize_image(await file.read())
     except (OSError, ValueError):
         raise HTTPException(400, "Arquivo de imagem inválido")
-    result = await db.media.update_one({"id": media_id}, {"$set": {
+    try:
+        cloudinary_asset = await upload_image(
+            raw,
+            current.get("cloudinary_public_id") or f"senhorita-m/{current.get('category', 'galeria')}/{media_id}",
+        )
+    except Exception:
+        raise HTTPException(502, "Não foi possível atualizar a imagem no armazenamento de fotos")
+    update = {
         "data": base64.b64encode(raw).decode(), "filename": file.filename,
         "content_type": "image/jpeg", "updated_at": datetime.now(timezone.utc).isoformat(),
-    }})
+    }
+    if cloudinary_asset:
+        update["cloudinary_url"] = cloudinary_asset["url"]
+        update["cloudinary_public_id"] = cloudinary_asset["public_id"]
+    result = await db.media.update_one({"id": media_id}, {"$set": update})
     if result.matched_count == 0:
         raise HTTPException(404, "Mídia não encontrada")
     catalog_updated = await publish_gallery_manifest(db.media)
@@ -254,11 +277,18 @@ async def feature_media(media_id: str, admin=Depends(get_admin)):
 
 @api_router.delete("/admin/media/{media_id}")
 async def delete_media(media_id: str, admin=Depends(get_admin)):
+    media = await db.media.find_one({"id": media_id}, {"_id": 0, "cloudinary_public_id": 1})
     res = await db.media.delete_one({"id": media_id})
     if res.deleted_count == 0:
         raise HTTPException(404, "Mídia não encontrada")
+    cloudinary_deleted = False
+    if media and media.get("cloudinary_public_id"):
+        try:
+            cloudinary_deleted = await delete_image(media["cloudinary_public_id"])
+        except Exception:
+            cloudinary_deleted = False
     catalog_updated = await publish_gallery_manifest(db.media)
-    return {"deleted": True, "catalog_updated": catalog_updated}
+    return {"deleted": True, "catalog_updated": catalog_updated, "cloudinary_deleted": cloudinary_deleted}
 
 @api_router.put("/admin/media/order")
 async def reorder_media(input: OrderInput, admin=Depends(get_admin)):
