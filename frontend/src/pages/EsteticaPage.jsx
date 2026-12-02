@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Flower2, MapPin } from "lucide-react";
-import { api, API } from "../lib/api";
+import { API } from "../lib/api";
+import { loadGalleryItems } from "../lib/galleryManifest";
 import { ADDRESS, ESTETICA_PROCEDURES, trackWhatsAppConversion, waLinkForCategory } from "../data/site";
 import { Seo } from "../components/Seo";
 import { Header } from "../components/Header";
@@ -27,9 +28,9 @@ export default function EsteticaPage() {
     setLoadError(false);
     const load = async (attempt = 0) => {
       try {
-        const res = await api.get("/media?category=estetica", { signal: controller.signal, timeout: 35000 });
+        const loaded = await loadGalleryItems("estetica", { signal: controller.signal });
         if (disposed) return;
-        setItems(res.data.items || []);
+        setItems(loaded);
         setLoading(false);
       } catch {
         if (disposed) return;
@@ -44,7 +45,7 @@ export default function EsteticaPage() {
   const imgFor = (key) => items.find((m) => m.procedure === key);
   const featuredImage = items.find((item) => item.featured);
   const highlightImage = featuredImage?.url
-    ? `${BASE}${featuredImage.url}`
+    ? featuredImage.url
     : "/images/destaque-estetica.webp";
   const bookingLink = waLinkForCategory("estetica");
 
@@ -138,10 +139,11 @@ export default function EsteticaPage() {
                     >
                       {media ? (
                         <img
-                          src={`${BASE}${media.url}`}
+                          src={`${media.url}${media.updated_at ? `?v=${encodeURIComponent(media.updated_at)}` : ""}`}
                           alt={`Imagem ilustrativa de ${p.name}`}
                           className="aspect-[4/3] w-full object-cover"
-                          loading="lazy"
+                          loading={i === 0 ? "eager" : "lazy"}
+                          fetchPriority={i === 0 ? "high" : "auto"}
                           decoding="async"
                         />
                       ) : (
