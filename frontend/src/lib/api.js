@@ -1,6 +1,10 @@
 import axios from "axios";
 
-export const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+// Keep the preview usable when a deployment has not yet received the backend
+// environment variable. Production deployments can still override this value.
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || "https://senhorita-m-api.onrender.com";
+
+export const API = `${BACKEND_URL}/api`;
 
 export const api = axios.create({ baseURL: API });
 
