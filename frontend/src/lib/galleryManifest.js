@@ -1,9 +1,11 @@
 import { API } from "./api";
 
 const API_ORIGIN = API.replace(/\/api$/, "");
+const PUBLIC_MANIFEST_URL = process.env.REACT_APP_GALLERY_MANIFEST_URL || "/gallery-manifest.json";
 
 export async function loadGalleryItems(category, { signal } = {}) {
-  const response = await fetch("/gallery-manifest.json", {
+  const manifestUrl = `${PUBLIC_MANIFEST_URL}${PUBLIC_MANIFEST_URL.includes("?") ? "&" : "?"}_=${Date.now()}`;
+  const response = await fetch(manifestUrl, {
     cache: "no-store",
     signal,
     headers: { Accept: "application/json" },
