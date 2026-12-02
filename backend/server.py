@@ -11,9 +11,15 @@ from typing import List, Optional
 import os, io, json, base64, logging, uuid, bcrypt, jwt, asyncio
 from datetime import datetime, timezone, timedelta
 from PIL import Image
-from gallery_manifest import publish_gallery_manifest
-from cloudinary_media import upload_image, delete_image
-from cloudinary_media import configured as cloudinary_configured
+try:
+    from .gallery_manifest import publish_gallery_manifest
+    from .cloudinary_media import upload_image, delete_image
+    from .cloudinary_media import configured as cloudinary_configured
+except ImportError:
+    # Also support Render services whose Root Directory is backend/.
+    from gallery_manifest import publish_gallery_manifest
+    from cloudinary_media import upload_image, delete_image
+    from cloudinary_media import configured as cloudinary_configured
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
