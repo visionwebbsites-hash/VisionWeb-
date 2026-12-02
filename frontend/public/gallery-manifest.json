@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-02T17:10:00Z",
+  "categories": {
+    "cabelos": [
+      {
+        "id": "4163e563-f237-5b89-8c5d-0fc581a12664",
+        "category": "cabelos",
+        "order": 0,
+        "url": "/api/media/file/4163e563-f237-5b89-8c5d-0fc581a12664"
+      },
+      {
+        "id": "900c7e82-448a-55ae-8985-55058dc9c642",
+        "category": "cabelos",
+        "order": 1,
+        "url": "/api/media/file/900c7e82-448a-55ae-8985-55058dc9c642"
+      },
+      {
+        "id": "008893a2-c102-5dbb-8e5c-7750487c554b",
+        "category": "cabelos",
+        "order": 2,
+        "url": "/api/media/file/008893a2-c102-5dbb-8e5c-7750487c554b"
+      },
+      {
+        "id": "44fd26d0-375b-5a86-881c-157bbac0a80d",
+        "category": "cabelos",
+        "order": 3,
+        "url": "/api/media/file/44fd26d0-375b-5a86-881c-157bbac0a80d"
+      },
+      {
+        "id": "9c8d9283-6a53-51a9-9fc1-00f1178028d7",
+        "category": "cabelos",
+        "order": 5,
+        "url": "/api/media/file/9c8d9283-6a53-51a9-9fc1-00f1178028d7"
+      },
+      {
+        "id": "9f678f39-3c9e-46c0-a1cd-57fdfb8d471b",
+        "category": "cabelos",
+        "order": 5,
+        "url": "/api/media/file/9f678f39-3c9e-46c0-a1cd-57fdfb8d471b"
+      }
+    ],
+    "manicure": [
+      {
+        "id": "79b0d976-95d3-5699-a0f6-a5d039c24007",
+        "category": "manicure",
+        "order": 0,
+        "url": "/api/media/file/79b0d976-95d3-5699-a0f6-a5d039c24007"
+      },
+      {
+        "id": "b1ef2052-b85f-55f1-9edc-3209377779ca",
+        "category": "manicure",
+        "order": 1,
+        "url": "/api/media/file/b1ef2052-b85f-55f1-9edc-3209377779ca"
+      },
+      {
+        "id": "2c8d1d57-d73b-59cf-9af5-9e33a506ab87",
+        "category": "manicure",
+        "order": 2,
+        "url": "/api/media/file/2c8d1d57-d73b-59cf-9af5-9e33a506ab87"
+      },
+      {
+        "id": "3ed17e09-f1fc-534b-a03e-eb3ce8ba3559",
+        "category": "manicure",
+        "order": 3,
+        "url": "/api/media/file/3ed17e09-f1fc-534b-a03e-eb3ce8ba3559"
+      },
+      {
+        "id": "2f0af01c-fe0e-562f-ba0c-ee737194b516",
+        "category": "manicure",
+        "order": 4,
+        "url": "/api/media/file/2f0af01c-fe0e-562f-ba0c-ee737194b516"
+      },
+      {
+        "id": "458bdcf6-439c-4c48-8e9e-30a12cbac64d",
+        "category": "manicure",
+        "order": 5,
+        "url": "/api/media/file/458bdcf6-439c-4c48-8e9e-30a12cbac64d"
+      },
+      {
+        "id": "d5f6b705-b2ca-495d-b923-fcfdabdf354a",
+        "category": "manicure",
+        "order": 6,
+        "url": "/api/media/file/d5f6b705-b2ca-495d-b923-fcfdabdf354a"
+      },
+      {
+        "id": "a3c355ec-0572-415b-88fa-3c6744b0cc23",
+        "category": "manicure",
+        "order": 7,
+        "url": "/api/media/file/a3c355ec-0572-415b-88fa-3c6744b0cc23"
+      }
+    ],
+    "estetica": [
+      {
+        "id": "be5d1957-e71f-59d2-9978-dcac580ca1d7",
+        "category": "estetica",
+        "procedure": "drenagem-linfatica",
+        "order": 0,
+        "url": "/api/media/file/be5d1957-e71f-59d2-9978-dcac580ca1d7"
+      },
+      {
+        "id": "8fba9044-8d91-51a1-a36c-0216a8f26e70",
+        "category": "estetica",
+        "procedure": "massagem-modeladora",
+        "order": 1,
+        "url": "/api/media/file/8fba9044-8d91-51a1-a36c-0216a8f26e70"
+      },
+      {
+        "id": "d8e94c2a-8787-54b9-92f1-0d995a409282",
+        "category": "estetica",
+        "procedure": "massagem-relaxante",
+        "order": 2,
+        "url": "/api/media/file/d8e94c2a-8787-54b9-92f1-0d995a409282"
+      },
+      {
+        "id": "e07a358f-957f-5072-87c6-3e812c6b6d01",
+        "category": "estetica",
+        "procedure": "ventosaterapia",
+        "order": 3,
+        "url": "/api/media/file/e07a358f-957f-5072-87c6-3e812c6b6d01"
+      },
+      {
+        "id": "d54728e1-8c09-5287-a366-f2d3f3304407",
+        "category": "estetica",
+        "procedure": "massagem-terapeutica",
+        "order": 4,
+        "url": "/api/media/file/d54728e1-8c09-5287-a366-f2d3f3304407"
+      },
+      {
+        "id": "71ff752f-fd3a-44ce-8a29-146bdf994204",
+        "category": "estetica",
+        "procedure": "shiatsu",
+        "order": 5,
+        "url": "/api/media/file/71ff752f-fd3a-44ce-8a29-146bdf994204"
+      }
+    ],
+    "sobrancelhas": [
+      {
+        "id": "1b9674b1-9060-469b-93dd-6d5bdbdcd583",
+        "category": "sobrancelhas",
+        "order": 0,
+        "url": "/api/media/file/1b9674b1-9060-469b-93dd-6d5bdbdcd583"
+      },
+      {
+        "id": "1cdf4e42-a617-4401-b148-40bbdd2e25e5",
+        "category": "sobrancelhas",
+        "order": 1,
+        "url": "/api/media/file/1cdf4e42-a617-4401-b148-40bbdd2e25e5"
+      },
+      {
+        "id": "c38ea407-f022-4520-998a-8017d0d48c5d",
+        "category": "sobrancelhas",
+        "order": 2,
+        "url": "/api/media/file/c38ea407-f022-4520-998a-8017d0d48c5d"
+      },
+      {
+        "id": "9bb77d53-ab3c-4dee-9a7e-d9310b7280e5",
+        "category": "sobrancelhas",
+        "order": 3,
+        "url": "/api/media/file/9bb77d53-ab3c-4dee-9a7e-d9310b7280e5"
+      },
+      {
+        "id": "a491ce3e-5dbc-4ae1-977b-26c4f6fbca23",
+        "category": "sobrancelhas",
+        "order": 4,
+        "url": "/api/media/file/a491ce3e-5dbc-4ae1-977b-26c4f6fbca23"
+      }
+    ],
+    "maquiagem": [
+      {
+        "id": "c73580db-c670-49c0-98fb-5c03c7c2cac1",
+        "category": "maquiagem",
+        "order": 0,
+        "url": "/api/media/file/c73580db-c670-49c0-98fb-5c03c7c2cac1"
+      },
+      {
+        "id": "59b5078c-74cd-4405-9c2f-d1aacb40eacf",
+        "category": "maquiagem",
+        "order": 1,
+        "url": "/api/media/file/59b5078c-74cd-4405-9c2f-d1aacb40eacf"
+      },
+      {
+        "id": "4dded115-2fd9-4207-a383-f496a7bdbc52",
+        "category": "maquiagem",
+        "order": 2,
+        "url": "/api/media/file/4dded115-2fd9-4207-a383-f496a7bdbc52"
+      },
+      {
+        "id": "4c7d7fdf-22af-46e2-bf03-2a688aee1672",
+        "category": "maquiagem",
+        "order": 3,
+        "url": "/api/media/file/4c7d7fdf-22af-46e2-bf03-2a688aee1672"
+      }
+    ],
+    "cilios": [
+      {
+        "id": "e2f333a9-3a6e-4a3a-a35c-eacf96766d87",
+        "category": "cilios",
+        "order": 1,
+        "url": "/api/media/file/e2f333a9-3a6e-4a3a-a35c-eacf96766d87"
+      },
+      {
+        "id": "27fdfd61-cfa6-4d3a-8a7c-904f05085bf2",
+        "category": "cilios",
+        "order": 2,
+        "url": "/api/media/file/27fdfd61-cfa6-4d3a-8a7c-904f05085bf2"
+      },
+      {
+        "id": "cae72dde-6474-4c50-9262-ae2d0238fb35",
+        "category": "cilios",
+        "order": 2,
+        "url": "/api/media/file/cae72dde-6474-4c50-9262-ae2d0238fb35"
+      },
+      {
+        "id": "b979864c-d500-4303-9d57-aefb7640c0d4",
+        "category": "cilios",
+        "order": 3,
+        "url": "/api/media/file/b979864c-d500-4303-9d57-aefb7640c0d4"
+      },
+      {
+        "id": "47d00518-960b-4aad-8d90-f62567293597",
+        "category": "cilios",
+        "order": 4,
+        "url": "/api/media/file/47d00518-960b-4aad-8d90-f62567293597"
+      }
+    ]
+  }
+}
