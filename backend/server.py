@@ -11,6 +11,7 @@ from typing import List, Optional
 import os, io, base64, logging, uuid, bcrypt, jwt
 from datetime import datetime, timezone, timedelta
 from PIL import Image
+from gallery_manifest import publish_gallery_manifest
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
@@ -128,14 +129,18 @@ async def list_media(category: str):
     items = await db.media.find({"category": category}, {"_id": 0, "data": 0}).sort("order", 1).to_list(500)
     for m in items:
         m["url"] = f"/api/media/file/{m['id']}"
-    return {"items": items}
+    return Response(
+        content=json.dumps({"items": items}, ensure_ascii=False),
+        media_type="application/json",
+        headers={"Cache-Control": "no-store"},
+    )
 
 @api_router.get("/media/file/{media_id}")
 async def media_file(media_id: str):
     doc = await db.media.find_one({"id": media_id})
     if not doc:
         raise HTTPException(404, "Mídia não encontrada")
-    return Response(content=base64.b64decode(doc["data"]), media_type=doc.get("content_type", "image/jpeg"), headers={"Cache-Control": "no-cache"})
+    return Response(content=base64.b64decode(doc["data"]), media_type=doc.get("content_type", "image/jpeg"), headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 @api_router.get("/videos")
 async def list_videos(category: Optional[str] = None):
@@ -218,7 +223,8 @@ async def upload_media(
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     await db.media.insert_one(doc)
-    return {"id": doc["id"], "category": category, "procedure": procedure, "order": count, "url": f"/api/media/file/{doc['id']}"}
+    catalog_updated = await publish_gallery_manifest(db.media)
+    return {"id": doc["id"], "category": category, "procedure": procedure, "order": count, "url": f"/api/media/file/{doc['id']}", "catalog_updated": catalog_updated}
 
 @api_router.put("/admin/media/{media_id}/file")
 async def replace_media(media_id: str, file: UploadFile = File(...), admin=Depends(get_admin)):
@@ -233,7 +239,8 @@ async def replace_media(media_id: str, file: UploadFile = File(...), admin=Depen
     }})
     if result.matched_count == 0:
         raise HTTPException(404, "Mídia não encontrada")
-    return {"id": media_id, "url": f"/api/media/file/{media_id}"}
+    catalog_updated = await publish_gallery_manifest(db.media)
+    return {"id": media_id, "url": f"/api/media/file/{media_id}", "catalog_updated": catalog_updated}
 
 @api_router.put("/admin/media/{media_id}/feature")
 async def feature_media(media_id: str, admin=Depends(get_admin)):
@@ -242,20 +249,23 @@ async def feature_media(media_id: str, admin=Depends(get_admin)):
         raise HTTPException(404, "Mídia não encontrada")
     await db.media.update_many({"category": media["category"]}, {"$unset": {"featured": ""}})
     await db.media.update_one({"id": media_id}, {"$set": {"featured": True}})
-    return {"id": media_id, "category": media["category"], "featured": True}
+    catalog_updated = await publish_gallery_manifest(db.media)
+    return {"id": media_id, "category": media["category"], "featured": True, "catalog_updated": catalog_updated}
 
 @api_router.delete("/admin/media/{media_id}")
 async def delete_media(media_id: str, admin=Depends(get_admin)):
     res = await db.media.delete_one({"id": media_id})
     if res.deleted_count == 0:
         raise HTTPException(404, "Mídia não encontrada")
-    return {"deleted": True}
+    catalog_updated = await publish_gallery_manifest(db.media)
+    return {"deleted": True, "catalog_updated": catalog_updated}
 
 @api_router.put("/admin/media/order")
 async def reorder_media(input: OrderInput, admin=Depends(get_admin)):
     for i, mid in enumerate(input.ordered_ids):
         await db.media.update_one({"id": mid}, {"$set": {"order": i}})
-    return {"ok": True}
+    catalog_updated = await publish_gallery_manifest(db.media)
+    return {"ok": True, "catalog_updated": catalog_updated}
 
 # ---------- admin: vídeos ----------
 @api_router.post("/admin/videos")
@@ -354,6 +364,7 @@ ESTETICA_SEED = {
 
 @app.on_event("startup")
 async def startup():
+    await db.media.create_index([("category", 1), ("order", 1)])
     await db.users.create_index("email", unique=True)
     await db.login_attempts.create_index("identifier")
     email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
