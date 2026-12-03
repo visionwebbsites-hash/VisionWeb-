@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import json
+import logging
 import os
 import time
 from datetime import datetime, timezone
@@ -67,7 +68,8 @@ async def publish_gallery_manifest(media_collection) -> bool:
     raw = json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     timestamp = str(int(time.time()))
     params = {
-        "invalidate": "true",
+        # The manifest is versioned by its upload response and fetched with no-store.
+        # CDN invalidation is unnecessary for replacing this raw asset.
         "overwrite": "true",
         "public_id": public_id,
         "timestamp": timestamp,
@@ -88,5 +90,9 @@ async def publish_gallery_manifest(media_collection) -> bool:
             )
             response.raise_for_status()
             return True
-    except Exception:
+    except Exception as exc:
+        logging.getLogger(__name__).warning(
+            "Cloudinary manifest upload rejected (%s): %s",
+            type(exc).__name__, str(exc)[:200],
+        )
         return False
