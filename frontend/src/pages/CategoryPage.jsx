@@ -7,6 +7,7 @@ import { ADDRESS, SERVICES, trackWhatsAppConversion, waLinkForCategory } from ".
 import { Seo } from "../components/Seo";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
+import { FloatingWhatsApp } from "../components/FloatingWhatsApp";
 import { FinalCta } from "../components/FinalCta";
 import { Reveal } from "../components/Reveal";
 import { WhatsAppIcon } from "../components/WhatsAppIcon";
@@ -294,6 +295,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
       <FinalCta serviceCategory={category} />
       </main>
       <Footer />
+      <FloatingWhatsApp />
 
       {lightbox !== null && galleryItems[lightbox] && (
         <div
