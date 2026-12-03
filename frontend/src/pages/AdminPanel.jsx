@@ -7,7 +7,8 @@ import { ESTETICA_PROCEDURES, IMAGES } from "../data/site";
 
 const BASE = API.replace(/\/api$/, "");
 const mediaImageUrl = (url, updatedAt) => {
-  const resolved = /^https?:\/\//i.test(url || "") ? url : `${BASE}${url || ""}`;
+  const normalized = typeof url === "string" ? url.replace(/^(https?)\/\//i, "$1://") : url;
+  const resolved = /^https?:\/\//i.test(normalized || "") ? normalized : `${BASE}${normalized || ""}`;
   if (!updatedAt) return resolved;
   return `${resolved}${resolved.includes("?") ? "&" : "?"}v=${encodeURIComponent(updatedAt)}`;
 };
