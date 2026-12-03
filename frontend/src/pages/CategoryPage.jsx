@@ -31,6 +31,45 @@ const ytId = (url) => {
   return m ? m[1] : null;
 };
 
+function VideoEmbed({ videoId, title }) {
+  const [playing, setPlaying] = useState(false);
+
+  if (playing) {
+    return (
+      <iframe
+        title={title}
+        src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`}
+        className="aspect-video w-full"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setPlaying(true)}
+      className="group relative block aspect-video w-full overflow-hidden bg-[#2C1810]"
+      aria-label={`Reproduzir vídeo: ${title}`}
+    >
+      <img
+        src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100"
+      />
+      <span className="absolute inset-0 flex items-center justify-center">
+        <span className="flex h-14 w-20 items-center justify-center rounded-2xl bg-[#B05B4B] text-white shadow-lg transition-transform group-hover:scale-105" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current"><path d="M8 5v14l11-7z" /></svg>
+        </span>
+      </span>
+    </button>
+  );
+}
+
 export default function CategoryPage({ category, serviceId, path, title, seoTitle, seoDesc, intro }) {
   const [items, setItems] = useState([]);
   const [videos, setVideos] = useState([]);
@@ -255,13 +294,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
                 {videos.map((v) =>
                   ytId(v.url) ? (
                     <div key={v.id} className="overflow-hidden rounded-2xl border border-[#ECCEC8]">
-                      <iframe
-                        title={v.title || `Vídeo ${title}`}
-                        src={`https://www.youtube.com/embed/${ytId(v.url)}`}
-                        className="aspect-video w-full"
-                        loading="lazy"
-                        allowFullScreen
-                      />
+                      <VideoEmbed videoId={ytId(v.url)} title={v.title || `Vídeo ${title}`} />
                     </div>
                   ) : null
                 )}
