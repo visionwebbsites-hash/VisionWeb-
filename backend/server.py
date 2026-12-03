@@ -505,6 +505,53 @@ ESTETICA_SEED = {
     "estetica-05-terapeutica.png": "massagem-terapeutica",
 }
 
+
+async def _migrate_cloudinary_on_startup():
+    if os.environ.get("RUN_CLOUDINARY_MIGRATION_ON_STARTUP", "").strip().lower() != "true":
+        return
+    if is_render_preview or not cloudinary_configured():
+        logger.warning("Cloudinary migration skipped: production/configuration check failed")
+        return
+
+    limit = max(1, min(int(os.environ.get("CLOUDINARY_MIGRATION_LIMIT", "1")), 2000))
+    docs = await db.media.find(
+        {"cloudinary_url": {"$exists": False}, "data": {"$exists": True}},
+        {"_id": 0, "id": 1, "category": 1, "data": 1},
+    ).sort([("category", 1), ("order", 1)]).to_list(limit)
+    semaphore = asyncio.Semaphore(3)
+
+    async def migrate_one(doc):
+        async with semaphore:
+            raw = base64.b64decode(doc["data"])
+            asset = await upload_image(
+                raw,
+                cloudinary_media_public_id(doc.get("category", "galeria"), doc["id"]),
+            )
+            if not asset:
+                return False
+            result = await db.media.update_one(
+                {"id": doc["id"]},
+                {"$set": {
+                    "cloudinary_url": asset["url"],
+                    "cloudinary_public_id": asset["public_id"],
+                    "cloudinary_version": asset.get("version"),
+                    "cloudinary_bytes": asset.get("bytes"),
+                }},
+            )
+            return result.matched_count == 1
+
+    results = await asyncio.gather(*(migrate_one(doc) for doc in docs), return_exceptions=True)
+    migrated = sum(result is True for result in results)
+    failed = len(results) - migrated
+    details = [str(result)[:220] for result in results if isinstance(result, BaseException)]
+    catalog_updated = await publish_gallery_manifest(db.media)
+    if details:
+        logger.warning("Cloudinary migration error details: %s", details[:3])
+    logger.info(
+        "Cloudinary startup migration completed: found=%s migrated=%s failed=%s manifest=%s mongo_originals_preserved=true",
+        len(docs), migrated, failed, catalog_updated,
+    )
+
 @app.on_event("startup")
 async def startup():
     await db.media.create_index([("category", 1), ("order", 1)])
@@ -526,6 +573,7 @@ async def startup():
     materiais = Path(os.environ.get("MATERIAIS_DIR", str(Path(__file__).resolve().parent.parent / "materiais")))
     if not materiais.is_dir():
         logger.warning("Diretorio de materiais ausente; importacao inicial adiada")
+        await _migrate_cloudinary_on_startup()
         return
     imported = {"cabelos": 0, "manicure": 0, "estetica": 0}
     for category in imported:
@@ -556,6 +604,7 @@ async def startup():
                 "imported_at": datetime.now(timezone.utc).isoformat(),
             }}, upsert=True)
     logger.info("Importacao inicial de midias: %s", imported)
+    await _migrate_cloudinary_on_startup()
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
