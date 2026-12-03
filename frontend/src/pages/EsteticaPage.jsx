@@ -6,6 +6,7 @@ import { ADDRESS, ESTETICA_PROCEDURES, trackWhatsAppConversion, waLinkForCategor
 import { Seo } from "../components/Seo";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
+import { FloatingWhatsApp } from "../components/FloatingWhatsApp";
 import { FinalCta } from "../components/FinalCta";
 import { Reveal } from "../components/Reveal";
 import { WhatsAppIcon } from "../components/WhatsAppIcon";
@@ -218,6 +219,7 @@ export default function EsteticaPage() {
         <FinalCta serviceCategory="estetica" />
       </main>
       <Footer />
+      <FloatingWhatsApp />
     </div>
   );
 }
