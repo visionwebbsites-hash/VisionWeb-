@@ -6,12 +6,13 @@ export const Reveal = ({
   children,
   delay = 0,
   y = 32,
+  priority = false,
   className = "",
   ...rest
 }) => (
   <motion.div
     className={className}
-    initial={{ opacity: 0, y }}
+    initial={priority ? false : { opacity: 0, y }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, margin: "-70px" }}
     transition={{ duration: 0.9, delay, ease: EASE }}
