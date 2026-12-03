@@ -219,7 +219,7 @@ export default function EsteticaPage() {
         <FinalCta serviceCategory="estetica" />
       </main>
       <Footer />
-      <FloatingWhatsApp />
+      <FloatingWhatsApp serviceCategory="estetica" />
     </div>
   );
 }

@@ -74,10 +74,8 @@ const Home = () => {
         <Differentials />
         <Testimonials />
         <Location />
-        <FinalCta />
       </main>
       <Footer />
-      <FloatingWhatsApp />
     </div>
   );
 };

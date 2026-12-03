@@ -296,6 +296,15 @@ async def feature_media(media_id: str, admin=Depends(get_admin)):
     catalog_updated = await publish_gallery_manifest(db.media)
     return {"id": media_id, "category": media["category"], "featured": True, "catalog_updated": catalog_updated}
 
+@api_router.put("/admin/media/{media_id}/feature")
+async def feature_media(media_id: str, admin=Depends(get_admin)):
+    media = await db.media.find_one({"id": media_id}, {"_id": 0, "category": 1})
+    if not media:
+        raise HTTPException(404, "Mídia não encontrada")
+    await db.media.update_many({"category": media["category"]}, {"$unset": {"featured": ""}})
+    await db.media.update_one({"id": media_id}, {"$set": {"featured": True}})
+    return {"id": media_id, "category": media["category"], "featured": True}
+
 @api_router.delete("/admin/media/{media_id}")
 async def delete_media(media_id: str, admin=Depends(get_admin)):
     media = await db.media.find_one({"id": media_id}, {"_id": 0, "cloudinary_public_id": 1})

@@ -295,7 +295,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
       <FinalCta serviceCategory={category} />
       </main>
       <Footer />
-      <FloatingWhatsApp />
+      <FloatingWhatsApp serviceCategory={category} />
 
       {lightbox !== null && galleryItems[lightbox] && (
         <div

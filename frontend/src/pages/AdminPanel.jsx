@@ -223,6 +223,20 @@ function GalleryTab() {
     }
   };
 
+  const markFeatured = async (id) => {
+    setBusy(true);
+    setMsg("");
+    try {
+      await api.put(`/admin/media/${id}/feature`);
+      setMsg("Imagem de destaque atualizada.");
+      load();
+    } catch (err) {
+      setMsg(formatApiError(err.response?.data?.detail));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const usedProcedures = items.map((m) => m.procedure).filter(Boolean);
 
   return (

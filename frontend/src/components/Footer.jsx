@@ -1,9 +1,16 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Instagram, Phone } from "lucide-react";
-import { ADDRESS, IG_HANDLE, IG_LINK, IMAGES, NAV_LINKS, WA_DISPLAY, scrollToSection } from "../data/site";
+import { ADDRESS, IG_HANDLE, IG_LINK, IMAGES, NAV_LINKS, WA_DISPLAY, scrollToSection, trackWhatsAppConversion, waLinkForCategory } from "../data/site";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export const Footer = () => {
+  const { pathname } = useLocation();
+  const serviceCategory = {
+    "/cabelos": "cabelos",
+    "/manicure": "manicure",
+    "/estetica": "estetica",
+  }[pathname] || "home";
+
   return (
   <footer
     data-testid="footer-section"
@@ -91,7 +98,11 @@ export const Footer = () => {
           <div className="mt-5 space-y-3.5">
             <p
               data-testid="footer-whatsapp-link"
-              className="flex items-center gap-3 text-sm"
+              href={waLinkForCategory(serviceCategory)}
+              onClick={() => trackWhatsAppConversion(serviceCategory, "footer_contact")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 text-sm transition-colors hover:text-[#FDFBF7]"
             >
               <WhatsAppIcon size={15} className="text-[#C06C5C]" />
               {WA_DISPLAY}

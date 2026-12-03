@@ -117,6 +117,7 @@ export const Hero = () => {
               decoding="async"
               data-testid="hero-main-image"
             />
+
           </motion.div>
         </div>
       </div>
