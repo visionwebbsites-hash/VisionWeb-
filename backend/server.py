@@ -236,8 +236,10 @@ async def upload_media(
     media_id = str(uuid.uuid4())
     try:
         cloudinary_asset = await upload_image(raw, cloudinary_media_public_id(category, media_id))
-    except Exception:
-        raise HTTPException(502, "Não foi possível enviar a imagem para o armazenamento de fotos")
+    except Exception as exc:
+        # Keep the existing admin workflow usable if the optional CDN rejects an upload.
+        logger.warning("Cloudinary upload failed; keeping MongoDB image fallback (%s)", type(exc).__name__)
+        cloudinary_asset = None
     doc = {
         "id": media_id,
         "category": category,
@@ -271,8 +273,9 @@ async def replace_media(media_id: str, file: UploadFile = File(...), admin=Depen
             raw,
             current.get("cloudinary_public_id") or cloudinary_media_public_id(current.get("category", "galeria"), media_id),
         )
-    except Exception:
-        raise HTTPException(502, "Não foi possível atualizar a imagem no armazenamento de fotos")
+    except Exception as exc:
+        logger.warning("Cloudinary replacement failed; keeping MongoDB image fallback (%s)", type(exc).__name__)
+        cloudinary_asset = None
     update = {
         "data": base64.b64encode(raw).decode(), "filename": file.filename,
         "content_type": "image/jpeg", "updated_at": datetime.now(timezone.utc).isoformat(),
@@ -280,7 +283,11 @@ async def replace_media(media_id: str, file: UploadFile = File(...), admin=Depen
     if cloudinary_asset:
         update["cloudinary_url"] = cloudinary_asset["url"]
         update["cloudinary_public_id"] = cloudinary_asset["public_id"]
-    result = await db.media.update_one({"id": media_id}, {"$set": update})
+    update_query = {"$set": update}
+    if not cloudinary_asset:
+        # Avoid showing a stale CDN image after a replacement falls back to MongoDB.
+        update_query["$unset"] = {"cloudinary_url": "", "cloudinary_public_id": "", "cloudinary_version": "", "cloudinary_bytes": ""}
+    result = await db.media.update_one({"id": media_id}, update_query)
     if result.matched_count == 0:
         raise HTTPException(404, "Mídia não encontrada")
     catalog_updated = await publish_gallery_manifest(db.media)
