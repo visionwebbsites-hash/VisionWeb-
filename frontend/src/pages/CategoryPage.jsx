@@ -320,9 +320,21 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
             </button>
           )}
           <img
-            src={`${BASE}${galleryItems[lightbox].url}`}
+            src={optimizeImageUrl(galleryItems[lightbox].url, 1600)}
+            srcSet={responsiveImageSrcSet(galleryItems[lightbox].url)}
+            sizes="100vw"
+            onError={(event) => {
+              const fallback = galleryImageFallback(galleryItems[lightbox]);
+              if (!fallback || event.currentTarget.dataset.fallback === "used") return;
+              event.currentTarget.dataset.fallback = "used";
+              event.currentTarget.removeAttribute("srcset");
+              event.currentTarget.src = fallback;
+            }}
             alt={photoAlt(galleryItems[lightbox], lightbox, title)}
             className="max-h-[85vh] max-w-full rounded-xl object-contain"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             onClick={(e) => e.stopPropagation()}
           />
           {lightbox < galleryItems.length - 1 && (
