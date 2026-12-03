@@ -115,6 +115,25 @@ function GalleryTab() {
 
   useEffect(load, [load]);
 
+  const migrateExisting = async () => {
+    setBusy(true);
+    setMsg("");
+    try {
+      const { data } = await api.post("/admin/media/migrate-cloudinary");
+      const catalogStatus = data.catalog_updated
+        ? "Catálogo público atualizado."
+        : "Atenção: não foi possível atualizar o catálogo público.";
+      setMsg(
+        `Migração do Preview: ${data.migrated} de ${data.found} fotos enviadas; ${data.failed} falhas. ${catalogStatus} Originais do MongoDB preservadas.`
+      );
+      load();
+    } catch (err) {
+      setMsg(formatApiError(err.response?.data?.detail));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const upload = async (e) => {
     e.preventDefault();
     if (!file) return;
@@ -225,6 +244,23 @@ function GalleryTab() {
           Ver página pública
         </a>
       </div>
+
+      {API.includes("-pr-") && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ECCEC8] bg-white p-4">
+          <p className="text-xs text-[#827168]">
+            Copia as fotos existentes para o Cloudinary de Preview e atualiza o catálogo. As originais do MongoDB ficam preservadas.
+          </p>
+          <button
+            type="button"
+            data-testid="admin-cloudinary-migrate"
+            onClick={migrateExisting}
+            disabled={busy}
+            className="rounded-full border border-[#B05B4B]/45 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#7F3B2E] disabled:opacity-50"
+          >
+            {busy ? "Migrando..." : "Migrar fotos para o Cloudinary"}
+          </button>
+        </div>
+      )}
 
       <form onSubmit={upload} className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-[#ECCEC8] bg-white p-5">
         <label className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7F3B2E]">
