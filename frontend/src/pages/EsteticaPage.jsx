@@ -82,7 +82,7 @@ export default function EsteticaPage() {
                 Estética Corporal
               </h1>
             </Reveal>
-            <Reveal delay={0.18}>
+            <Reveal delay={0.18} priority>
               <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#827168] sm:text-lg lg:mx-0 lg:text-xl">
                 Cuidados corporais pensados para o seu bem-estar, em um ambiente
                 acolhedor em Santa Mônica, Florianópolis.

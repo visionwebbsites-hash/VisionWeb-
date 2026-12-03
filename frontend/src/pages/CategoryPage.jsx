@@ -127,7 +127,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
                 {title}
               </h1>
             </Reveal>
-            <Reveal delay={0.18}>
+            <Reveal delay={0.18} priority>
               <p className={`mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#827168] sm:text-lg ${highlightImage ? "lg:mx-0 lg:text-xl" : ""}`}>
                 {intro}
               </p>
