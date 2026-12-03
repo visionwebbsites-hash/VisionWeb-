@@ -103,7 +103,7 @@ export const Hero = () => {
         <div className="relative lg:col-span-6">
           <motion.div
             style={{ y: yMain }}
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={false}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.2, delay: 0.4, ease: EASE }}
             className="relative z-10 mx-auto w-full max-w-[440px] overflow-hidden rounded-[1.6rem] border border-[#ECCEC8] shadow-[0_30px_60px_-25px_rgba(44,24,16,0.28)] lg:ml-auto lg:mr-0"
