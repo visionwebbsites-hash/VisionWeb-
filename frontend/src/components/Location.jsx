@@ -1,5 +1,5 @@
 import { Instagram, MapPin, Phone } from "lucide-react";
-import { ADDRESS, IG_HANDLE, IG_LINK, IMAGES, MAPS_EMBED, MAPS_LINK, WA_DISPLAY, WA_LINK, trackWhatsAppConversion } from "../data/site";
+import { ADDRESS, IG_HANDLE, IG_LINK, IMAGES, MAPS_EMBED, MAPS_LINK, WA_DISPLAY } from "../data/site";
 import { CtaButton, Reveal, SectionHeading } from "./Reveal";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
@@ -59,19 +59,15 @@ export const Location = () => (
               </address>
 
               <div className="mt-8 space-y-3.5">
-                <a
+                <p
                   data-testid="localizacao-whatsapp-link"
-                  href={WA_LINK}
-                  onClick={() => trackWhatsAppConversion("home", "contact_details")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-sm font-medium text-[#4A3B34] transition-colors hover:text-[#B05B4B]"
+                  className="flex items-center gap-3 text-sm font-medium text-[#4A3B34]"
                 >
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#B05B4B]">
                     <WhatsAppIcon size={15} />
                   </span>
                   WhatsApp:{" "}{WA_DISPLAY}
-                </a>
+                </p>
                 <a
                   data-testid="localizacao-instagram-link"
                   href={IG_LINK}

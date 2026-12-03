@@ -6,6 +6,12 @@ import { api, API, formatApiError } from "../lib/api";
 import { ESTETICA_PROCEDURES, IMAGES } from "../data/site";
 
 const BASE = API.replace(/\/api$/, "");
+const mediaImageUrl = (url, updatedAt) => {
+  const normalized = typeof url === "string" ? url.replace(/^(https?)\/\//i, "$1://") : url;
+  const resolved = /^https?:\/\//i.test(normalized || "") ? normalized : `${BASE}${normalized || ""}`;
+  if (!updatedAt) return resolved;
+  return `${resolved}${resolved.includes("?") ? "&" : "?"}v=${encodeURIComponent(updatedAt)}`;
+};
 const CATEGORIES = [
   { id: "cabelos", label: "Cabelos" },
   { id: "manicure", label: "Manicure" },
@@ -108,7 +114,31 @@ function GalleryTab() {
     api.get(`/media?category=${cat}`).then((res) => setItems(res.data.items || [])).catch(() => {});
   }, [cat]);
 
+  const catalogResultMessage = (data, successMessage) =>
+    data?.catalog_updated === false
+      ? `${successMessage} Atenção: o catálogo público não foi atualizado; as galerias do site podem não refletir esta alteração até a sincronização.`
+      : successMessage;
+
   useEffect(load, [load]);
+
+  const migrateExisting = async () => {
+    setBusy(true);
+    setMsg("");
+    try {
+      const { data } = await api.post("/admin/media/migrate-cloudinary");
+      const catalogStatus = data.catalog_updated
+        ? "Catálogo público atualizado."
+        : "Atenção: não foi possível atualizar o catálogo público.";
+      setMsg(
+        `Migração do Preview: ${data.migrated} de ${data.found} fotos enviadas; ${data.failed} falhas. ${catalogStatus} Originais do MongoDB preservadas.`
+      );
+      load();
+    } catch (err) {
+      setMsg(formatApiError(err.response?.data?.detail));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const upload = async (e) => {
     e.preventDefault();
@@ -121,11 +151,11 @@ function GalleryTab() {
       fd.append("category", cat);
       fd.append("featured", makeFeatured ? "true" : "false");
       if (cat === "estetica") fd.append("procedure", procedure);
-      await api.post("/admin/media", fd);
+      const { data } = await api.post("/admin/media", fd);
       setFile(null);
       setMakeFeatured(false);
       e.target.reset();
-      setMsg("Foto enviada com sucesso.");
+      setMsg(catalogResultMessage(data, "Foto enviada com sucesso."));
       load();
     } catch (err) {
       setMsg(formatApiError(err.response?.data?.detail));
@@ -142,8 +172,8 @@ function GalleryTab() {
     try {
       const fd = new FormData();
       fd.append("file", replacement);
-      await api.put(`/admin/media/${media.id}/file`, fd);
-      setMsg("Foto substituída. Categoria e posição preservadas.");
+      const { data } = await api.put(`/admin/media/${media.id}/file`, fd);
+      setMsg(catalogResultMessage(data, "Foto substituída. Categoria e posição preservadas."));
       load();
     } catch (err) {
       setMsg(formatApiError(err.response?.data?.detail));
@@ -159,21 +189,32 @@ function GalleryTab() {
     if (j < 0 || j >= arr.length) return;
     [arr[i], arr[j]] = [arr[j], arr[i]];
     setItems(arr);
-    await api.put("/admin/media/order", { ordered_ids: arr.map((m) => m.id) }).catch(() => {});
+    try {
+      const { data } = await api.put("/admin/media/order", { ordered_ids: arr.map((m) => m.id) });
+      setMsg(catalogResultMessage(data, "Ordem das fotos atualizada."));
+    } catch (err) {
+      setMsg(formatApiError(err.response?.data?.detail));
+      load();
+    }
   };
 
   const del = async (id) => {
     if (!window.confirm("Excluir esta foto definitivamente?")) return;
-    await api.delete(`/admin/media/${id}`).catch(() => {});
-    load();
+    try {
+      const { data } = await api.delete(`/admin/media/${id}`);
+      setMsg(catalogResultMessage(data, "Foto excluída."));
+      load();
+    } catch (err) {
+      setMsg(formatApiError(err.response?.data?.detail));
+    }
   };
 
   const markFeatured = async (id) => {
     setBusy(true);
     setMsg("");
     try {
-      await api.put(`/admin/media/${id}/feature`);
-      setMsg("Imagem de destaque atualizada.");
+      const { data } = await api.put(`/admin/media/${id}/feature`);
+      setMsg(catalogResultMessage(data, "Imagem de destaque atualizada."));
       load();
     } catch (err) {
       setMsg(formatApiError(err.response?.data?.detail));
@@ -209,6 +250,23 @@ function GalleryTab() {
           Ver página pública
         </a>
       </div>
+
+      {API.includes("-pr-") && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ECCEC8] bg-white p-4">
+          <p className="text-xs text-[#827168]">
+            Copia as fotos existentes para o Cloudinary de Preview e atualiza o catálogo. As originais do MongoDB ficam preservadas.
+          </p>
+          <button
+            type="button"
+            data-testid="admin-cloudinary-migrate"
+            onClick={migrateExisting}
+            disabled={busy}
+            className="rounded-full border border-[#B05B4B]/45 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#7F3B2E] disabled:opacity-50"
+          >
+            {busy ? "Migrando..." : "Migrar fotos para o Cloudinary"}
+          </button>
+        </div>
+      )}
 
       <form onSubmit={upload} className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-[#ECCEC8] bg-white p-5">
         <label className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7F3B2E]">
@@ -263,7 +321,7 @@ function GalleryTab() {
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {items.map((m, i) => (
           <div key={m.id} className="overflow-hidden rounded-2xl border border-[#ECCEC8] bg-white" data-testid={`admin-media-${m.id}`}>
-            <img src={`${BASE}${m.url}${m.updated_at ? `?v=${encodeURIComponent(m.updated_at)}` : ""}`} alt={m.filename || "Foto da galeria"} className="aspect-[3/4] w-full object-cover" loading="lazy" />
+            <img src={mediaImageUrl(m.url, m.updated_at)} alt={m.filename || "Foto da galeria"} className="aspect-[3/4] w-full object-cover" loading="lazy" />
             <label className="mx-3 mt-3 block text-xs font-semibold text-[#7F3B2E]">
               Substituir foto
               <input type="file" accept="image/*" disabled={busy} aria-label={`Substituir foto ${i + 1}`}
@@ -413,7 +471,7 @@ function BannersTab() {
         {items.map((b) => (
           <div key={b.id} data-testid={`admin-banner-${b.id}`} className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#ECCEC8] bg-white p-4">
             {b.image_url && (
-              <img src={`${BASE}${b.image_url}`} alt={b.title} className="h-12 w-12 rounded-full border border-[#ECCEC8] object-cover" />
+              <img src={mediaImageUrl(b.image_url)} alt={b.title} className="h-12 w-12 rounded-full border border-[#ECCEC8] object-cover" />
             )}
             <div className="min-w-0 flex-1">
               <p className="truncate font-serif text-lg italic text-[#2C1810]">{b.title}</p>

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Flower2, MapPin } from "lucide-react";
-import { api, API } from "../lib/api";
-import { ADDRESS, ESTETICA_PROCEDURES, trackWhatsAppConversion, waLinkForCategory, waMsg } from "../data/site";
+import { loadGalleryItems, optimizeImageUrl, responsiveImageSrcSet, galleryImageFallback } from "../lib/galleryManifest";
+import { ADDRESS, ESTETICA_PROCEDURES, trackWhatsAppConversion, waLinkForCategory } from "../data/site";
 import { Seo } from "../components/Seo";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
@@ -10,8 +10,6 @@ import { FloatingWhatsApp } from "../components/FloatingWhatsApp";
 import { FinalCta } from "../components/FinalCta";
 import { Reveal } from "../components/Reveal";
 import { WhatsAppIcon } from "../components/WhatsAppIcon";
-
-const BASE = API.replace(/\/api$/, "");
 
 export default function EsteticaPage() {
   const [items, setItems] = useState([]);
@@ -28,9 +26,9 @@ export default function EsteticaPage() {
     setLoadError(false);
     const load = async (attempt = 0) => {
       try {
-        const res = await api.get("/media?category=estetica", { signal: controller.signal, timeout: 35000 });
+        const loaded = await loadGalleryItems("estetica", { signal: controller.signal });
         if (disposed) return;
-        setItems(res.data.items || []);
+        setItems(loaded);
         setLoading(false);
       } catch {
         if (disposed) return;
@@ -45,7 +43,7 @@ export default function EsteticaPage() {
   const imgFor = (key) => items.find((m) => m.procedure === key);
   const featuredImage = items.find((item) => item.featured);
   const highlightImage = featuredImage?.url
-    ? `${BASE}${featuredImage.url}`
+    ? featuredImage.url
     : "/images/destaque-estetica.webp";
   const bookingLink = waLinkForCategory("estetica");
 
@@ -113,7 +111,16 @@ export default function EsteticaPage() {
             <Reveal delay={0.18}>
               <div className="overflow-hidden rounded-[2rem] border border-[#ECCEC8] shadow-[0_24px_60px_-28px_rgba(44,24,16,0.35)]">
                 <img
-                  src={highlightImage}
+                  src={optimizeImageUrl(highlightImage, 1400)}
+                  srcSet={responsiveImageSrcSet(highlightImage)}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  onError={(event) => {
+                    const fallback = galleryImageFallback(featuredImage);
+                    if (!fallback || event.currentTarget.dataset.fallback === "used") return;
+                    event.currentTarget.dataset.fallback = "used";
+                    event.currentTarget.removeAttribute("srcset");
+                    event.currentTarget.src = fallback;
+                  }}
                   alt="Atendimento profissional de massagem e bem-estar no espaço de estética da Senhorita M"
                   className="aspect-[16/9] w-full object-cover"
                   fetchPriority="high"
@@ -131,9 +138,6 @@ export default function EsteticaPage() {
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {ESTETICA_PROCEDURES.map((p, i) => {
                 const media = imgFor(p.key);
-                const link = waMsg(
-                  `Olá! Gostaria de informações sobre ${p.name} na Senhorita M. 😊`
-                );
                 return (
                   <Reveal key={p.key} delay={i * 0.06} className="h-full">
                     <article
@@ -142,10 +146,20 @@ export default function EsteticaPage() {
                     >
                       {media ? (
                         <img
-                          src={`${BASE}${media.url}`}
+                          src={optimizeImageUrl(media.url, 960)}
+                          srcSet={responsiveImageSrcSet(media.url)}
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          onError={(event) => {
+                            const fallback = galleryImageFallback(media);
+                            if (!fallback || event.currentTarget.dataset.fallback === "used") return;
+                            event.currentTarget.dataset.fallback = "used";
+                            event.currentTarget.removeAttribute("srcset");
+                            event.currentTarget.src = fallback;
+                          }}
                           alt={`Imagem ilustrativa de ${p.name}`}
                           className="aspect-[4/3] w-full object-cover"
-                          loading="lazy"
+                          loading={i === 0 ? "eager" : "lazy"}
+                          fetchPriority={i === 0 ? "high" : "auto"}
                           decoding="async"
                         />
                       ) : (

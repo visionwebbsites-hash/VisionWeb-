@@ -96,7 +96,7 @@ export const Footer = () => {
             Contato
           </p>
           <div className="mt-5 space-y-3.5">
-            <a
+            <p
               data-testid="footer-whatsapp-link"
               href={waLinkForCategory(serviceCategory)}
               onClick={() => trackWhatsAppConversion(serviceCategory, "footer_contact")}
@@ -106,7 +106,7 @@ export const Footer = () => {
             >
               <WhatsAppIcon size={15} className="text-[#C06C5C]" />
               {WA_DISPLAY}
-            </a>
+            </p>
             <a
               data-testid="footer-instagram-link"
               href={IG_LINK}

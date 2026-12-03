@@ -113,6 +113,7 @@ export const Hero = () => {
               alt="Senhorita M Espaço de Beleza — Mais brilho, beleza e confiança. Resultado feito no Senhorita M."
               className="block h-auto w-full"
               loading="eager"
+              fetchPriority="high"
               decoding="async"
               data-testid="hero-main-image"
             />

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, MapPin, X } from "lucide-react";
-import { api, API } from "../lib/api";
+import { api } from "../lib/api";
+import { loadGalleryItems, optimizeImageUrl, responsiveImageSrcSet, galleryImageFallback } from "../lib/galleryManifest";
 import { ADDRESS, SERVICES, trackWhatsAppConversion, waLinkForCategory } from "../data/site";
 import { Seo } from "../components/Seo";
 import { Header } from "../components/Header";
@@ -10,8 +11,6 @@ import { FloatingWhatsApp } from "../components/FloatingWhatsApp";
 import { FinalCta } from "../components/FinalCta";
 import { Reveal } from "../components/Reveal";
 import { WhatsAppIcon } from "../components/WhatsAppIcon";
-
-const BASE = API.replace(/\/api$/, "");
 
 const CATEGORY_PAGES = [
   { path: "/cabelos", label: "Cabelos" },
@@ -22,7 +21,7 @@ const CATEGORY_PAGES = [
   { path: "/estetica", label: "Estética Corporal" },
 ];
 
-const isIllustrative = (media) => (media?.filename || "").startsWith("ilustrativa-ia-");
+const isIllustrative = (media) => media?.illustrative || (media?.filename || "").startsWith("ilustrativa-ia-");
 const photoAlt = (media, index, title) => isIllustrative(media)
   ? `${title} — imagem ilustrativa gerada por IA`
   : `${title} — trabalho ${index + 1} realizado na Senhorita M, Santa Mônica, Florianópolis`;
@@ -49,7 +48,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
       : null;
   const featuredImage = items.find((item) => item.featured);
   const highlightImage = featuredImage?.url
-    ? `${BASE}${featuredImage.url}`
+    ? featuredImage.url
     : staticHighlightImage;
   const galleryItems = items.filter((item) => !item.featured);
   const bookLink = waLinkForCategory(category);
@@ -66,9 +65,9 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
     setLoadError(false);
     const load = async (attempt = 0) => {
       try {
-        const res = await api.get(`/media?category=${category}`, { signal: controller.signal, timeout: 35000 });
+        const loaded = await loadGalleryItems(category, { signal: controller.signal });
         if (disposed) return;
-        setItems(res.data.items || []);
+        setItems(loaded);
         setLoading(false);
       } catch {
         if (disposed) return;
@@ -157,7 +156,16 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
               <Reveal delay={0.18}>
                 <div className="overflow-hidden rounded-[2rem] border border-[#ECCEC8] shadow-[0_24px_60px_-28px_rgba(44,24,16,0.35)]">
                   <img
-                    src={highlightImage}
+                    src={optimizeImageUrl(highlightImage, 1400)}
+                    srcSet={responsiveImageSrcSet(highlightImage)}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    onError={(event) => {
+                      const fallback = galleryImageFallback(featuredImage);
+                      if (!fallback || event.currentTarget.dataset.fallback === "used") return;
+                      event.currentTarget.dataset.fallback = "used";
+                      event.currentTarget.removeAttribute("srcset");
+                      event.currentTarget.src = fallback;
+                    }}
                     alt={`Trabalhos de ${title} realizados na Senhorita M`}
                     className="aspect-[16/9] w-full object-cover"
                     fetchPriority="high"
@@ -213,10 +221,20 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
                     aria-label={`Ampliar foto ${i + 1} de ${title}`}
                   >
                     <img
-                      src={`${BASE}${m.url}${m.updated_at ? `?v=${encodeURIComponent(m.updated_at)}` : ""}`}
+                      src={optimizeImageUrl(m.url, 960)}
+                      srcSet={responsiveImageSrcSet(m.url)}
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 30vw"
+                      onError={(event) => {
+                        const fallback = galleryImageFallback(m);
+                        if (!fallback || event.currentTarget.dataset.fallback === "used") return;
+                        event.currentTarget.dataset.fallback = "used";
+                        event.currentTarget.removeAttribute("srcset");
+                        event.currentTarget.src = fallback;
+                      }}
                       alt={photoAlt(m, i, title)}
                       className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                      loading="lazy"
+                      loading={i === 0 ? "eager" : "lazy"}
+                      fetchPriority={i === 0 ? "high" : "auto"}
                       decoding="async"
                     />
                   </button>
@@ -304,9 +322,21 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
             </button>
           )}
           <img
-            src={`${BASE}${galleryItems[lightbox].url}`}
+            src={optimizeImageUrl(galleryItems[lightbox].url, 1600)}
+            srcSet={responsiveImageSrcSet(galleryItems[lightbox].url)}
+            sizes="100vw"
+            onError={(event) => {
+              const fallback = galleryImageFallback(galleryItems[lightbox]);
+              if (!fallback || event.currentTarget.dataset.fallback === "used") return;
+              event.currentTarget.dataset.fallback = "used";
+              event.currentTarget.removeAttribute("srcset");
+              event.currentTarget.src = fallback;
+            }}
             alt={photoAlt(galleryItems[lightbox], lightbox, title)}
             className="max-h-[85vh] max-w-full rounded-xl object-contain"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             onClick={(e) => e.stopPropagation()}
           />
           {lightbox < galleryItems.length - 1 && (
