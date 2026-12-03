@@ -6,6 +6,11 @@ import { api, API, formatApiError } from "../lib/api";
 import { ESTETICA_PROCEDURES, IMAGES } from "../data/site";
 
 const BASE = API.replace(/\/api$/, "");
+const mediaImageUrl = (url, updatedAt) => {
+  const resolved = /^https?:\/\//i.test(url || "") ? url : `${BASE}${url || ""}`;
+  if (!updatedAt) return resolved;
+  return `${resolved}${resolved.includes("?") ? "&" : "?"}v=${encodeURIComponent(updatedAt)}`;
+};
 const CATEGORIES = [
   { id: "cabelos", label: "Cabelos" },
   { id: "manicure", label: "Manicure" },
