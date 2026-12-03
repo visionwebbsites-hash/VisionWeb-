@@ -24,8 +24,9 @@ async def upload_image(raw: bytes, public_id: str) -> dict | None:
     api_key = os.environ["CLOUDINARY_API_KEY"].strip()
     api_secret = os.environ["CLOUDINARY_API_SECRET"].strip()
     timestamp = str(int(time.time()))
+    # Versioned secure_url responses provide cache freshness; invalidating the CDN
+    # on every upload is unnecessary and can be blocked by account-level policies.
     params = {
-        "invalidate": "true",
         "overwrite": "true",
         "public_id": public_id,
         "timestamp": timestamp,
@@ -41,7 +42,14 @@ async def upload_image(raw: bytes, public_id: str) -> dict | None:
             data=data,
             files={"file": ("gallery.jpg", raw, "image/jpeg")},
         )
-        response.raise_for_status()
+        if response.is_error:
+            try:
+                detail = str(response.json().get("error", {}).get("message", ""))
+            except Exception:
+                detail = ""
+            raise RuntimeError(
+                f"Cloudinary upload rejected (HTTP {response.status_code}): {detail[:200]}"
+            )
         payload = response.json()
     return {
         "url": payload["secure_url"],
