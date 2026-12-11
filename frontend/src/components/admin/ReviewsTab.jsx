@@ -146,7 +146,7 @@ export default function ReviewsTab() {
               </div>
               <label className="block space-y-1 text-sm">
                 <span>Depoimento</span>
-                <textarea className={fieldClass} required maxLength={4000} rows={4} value={form.text}
+                <textarea className={fieldClass} required maxLength={4000} rows={4} placeholder="Cole aqui o depoimento recebido" value={form.text}
                   onChange={(e) => setForm({ ...form, text: e.target.value })} />
               </label>
               <div className="flex flex-wrap gap-2">
