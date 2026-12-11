@@ -181,25 +181,6 @@ export const BEFORE_AFTER = [
   },
 ];
 
-export const REVIEWS = [
-  {
-    name: "Helena Scheunemann",
-    text: "O atendimento aqui é muito bom. Os serviços e as profissionais são excelentes! O spa dos pés uma experiência maravilhosa! Recomendo muito!",
-  },
-  {
-    name: "Pollyana Rosa",
-    text: "Maravilhosa! Salão com ambiente agradável e confortável e serviço muito bem feito! Foi minha primeira vez mas já conquistaram uma cliente.",
-  },
-  {
-    name: "Daiane Oderdenge Sodré",
-    text: "Hoje pintei o cabelo e manicura e estou me sentindo uma Diva...amei o resultado...",
-  },
-  {
-    name: "Livian Gaia",
-    text: "Amei o resultado, meu cabelo ficou com um brilho surreal. Minha unha ficou linda",
-  },
-];
-
 export const waMsg = (text) =>
   `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
