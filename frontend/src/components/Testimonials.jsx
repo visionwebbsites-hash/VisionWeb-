@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Quote, Star } from "lucide-react";
-import { REVIEWS } from "../data/site";
+import { usePublicReviews } from "../lib/reviews";
 import { Reveal, SectionHeading } from "./Reveal";
 
-const Stars = () => (
-  <div className="flex gap-1" aria-label="Avaliação: 5 de 5 estrelas">
+const Stars = ({ rating }) => (
+  <div className="flex gap-1" aria-label={`Avaliação: ${rating} de 5 estrelas`}>
     {Array.from({ length: 5 }).map((_, i) => (
-      <Star key={i} size={15} className="fill-[#B05B4B] text-[#B05B4B]" />
+      <Star key={i} size={15} aria-hidden="true" className={
+        i < rating ? "fill-[#B05B4B] text-[#B05B4B]" : "text-[#D3A297]"
+      } />
     ))}
   </div>
 );
@@ -21,7 +23,7 @@ const ReviewCard = ({ review, testId }) => (
       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FAF0EE] text-[#B05B4B]">
         <Quote size={16} strokeWidth={1.6} />
       </span>
-      <Stars />
+      <Stars rating={review.rating} />
     </div>
     <blockquote className="flex-1 font-serif text-base italic leading-relaxed text-[#4A3B34]">
       “{review.text}”
@@ -33,6 +35,7 @@ const ReviewCard = ({ review, testId }) => (
 );
 
 export const Testimonials = () => {
+  const reviews = usePublicReviews();
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start" });
   const [selected, setSelected] = useState(0);
 
@@ -40,11 +43,15 @@ export const Testimonials = () => {
     if (!emblaApi) return;
     const onSelect = () => setSelected(emblaApi.selectedScrollSnap());
     emblaApi.on("select", onSelect);
+    emblaApi.on("reInit", onSelect);
     onSelect();
     return () => {
       emblaApi.off("select", onSelect);
+      emblaApi.off("reInit", onSelect);
     };
   }, [emblaApi]);
+
+  if (!reviews.length) return null;
 
   return (
     <section
@@ -62,8 +69,8 @@ export const Testimonials = () => {
         />
 
         <div className="mt-14 hidden gap-6 md:grid md:grid-cols-2 lg:grid-cols-4">
-          {REVIEWS.map((r, i) => (
-            <Reveal key={r.name} delay={i * 0.08} className="h-full">
+          {reviews.map((r, i) => (
+            <Reveal key={r.id} delay={Math.min(i, 3) * 0.08} className="h-full">
               <ReviewCard review={r} testId={`depoimentos-card-${i + 1}`} />
             </Reveal>
           ))}
@@ -72,17 +79,19 @@ export const Testimonials = () => {
         <div className="mt-12 md:hidden">
           <div className="overflow-hidden" ref={emblaRef}>
             <div className="flex">
-              {REVIEWS.map((r, i) => (
-                <div key={r.name} className="min-w-0 flex-[0_0_88%] pr-4 first:pl-0">
+              {reviews.map((r, i) => (
+                <div key={r.id} className="min-w-0 flex-[0_0_88%] pr-4 first:pl-0">
                   <ReviewCard review={r} testId={`depoimentos-card-mobile-${i + 1}`} />
                 </div>
               ))}
             </div>
           </div>
           <div className="mt-6 flex items-center justify-center gap-2" data-testid="depoimentos-dots">
-            {REVIEWS.map((_, i) => (
+            {reviews.length > 1 && reviews.map((review, i) => (
               <button
-                key={i}
+                key={review.id}
+                type="button"
+                aria-current={selected === i ? "true" : undefined}
                 data-testid={`depoimentos-dot-${i}`}
                 onClick={() => emblaApi?.scrollTo(i)}
                 aria-label={`Ir para a avaliação ${i + 1}`}
