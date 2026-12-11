@@ -12,11 +12,13 @@ import os, io, json, base64, logging, uuid, bcrypt, jwt, asyncio
 from datetime import datetime, timezone, timedelta
 from PIL import Image
 try:
+    from .reviews import build_reviews_router
     from .gallery_manifest import publish_gallery_manifest
     from .cloudinary_media import upload_image, delete_image
     from .cloudinary_media import configured as cloudinary_configured
 except ImportError:
     # Also support Render services whose Root Directory is backend/.
+    from reviews import build_reviews_router
     from gallery_manifest import publish_gallery_manifest
     from cloudinary_media import upload_image, delete_image
     from cloudinary_media import configured as cloudinary_configured
@@ -484,6 +486,7 @@ async def delete_banner(banner_id: str, admin=Depends(get_admin)):
         raise HTTPException(404, "Banner não encontrado")
     return {"deleted": True}
 
+api_router.include_router(build_reviews_router(db, get_admin))
 app.include_router(api_router)
 
 app.add_middleware(
