@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { ArrowDown, ArrowUp, ImagePlus, LogOut, Trash2, Video } from "lucide-react";
 import { api, API, formatApiError } from "../lib/api";
 import { ESTETICA_PROCEDURES, IMAGES } from "../data/site";
+import ReviewsTab from "../components/admin/ReviewsTab";
 
 const BASE = API.replace(/\/api$/, "");
 const CATEGORIES = [
@@ -67,15 +68,17 @@ export default function AdminPanel() {
             <LogOut size={14} /> Sair
           </button>
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-2 px-4 pb-3 sm:px-6">
+        <nav className="mx-auto flex max-w-6xl flex-wrap gap-2 px-4 pb-3 sm:px-6">
           {[
             { id: "galeria", label: "Galerias" },
             { id: "banners", label: "Banners" },
             { id: "videos", label: "Vídeos" },
+            { id: "avaliacoes", label: "Gerenciar avaliações" },
           ].map((t) => (
             <button
               key={t.id}
               data-testid={`admin-tab-${t.id}`}
+              aria-pressed={tab === t.id}
               onClick={() => setTab(t.id)}
               className={`rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-[0.1em] transition-colors ${
                 tab === t.id ? "bg-[#B05B4B] text-white" : "border border-[#ECCEC8] text-[#7F3B2E] hover:bg-[#FAF0EE]"
@@ -90,6 +93,7 @@ export default function AdminPanel() {
         {tab === "galeria" && <GalleryTab />}
         {tab === "banners" && <BannersTab />}
         {tab === "videos" && <VideosTab />}
+        {tab === "avaliacoes" && <ReviewsTab />}
       </main>
     </div>
   );
