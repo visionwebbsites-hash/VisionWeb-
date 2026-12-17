@@ -5,7 +5,7 @@ export const About = () => (
   <section
     id="sobre"
     data-testid="sobre-section"
-    className="bg-[#FFF7F2] py-20 sm:py-28"
+    className="bg-[#FDFBF7] py-20 sm:py-28"
   >
     <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
       <div className="lg:col-span-6">
@@ -19,7 +19,7 @@ export const About = () => (
         <Reveal delay={0.22}>
           <p
             data-testid="sobre-text-1"
-            className="mt-7 max-w-xl text-base leading-relaxed text-[#532A35] sm:text-lg"
+            className="mt-7 max-w-xl text-base leading-relaxed text-[#4A3B34] sm:text-lg"
           >
             A Senhorita M Espaço de Beleza nasceu para proporcionar muito mais
             do que serviços de beleza. É um espaço onde cuidado, autoestima e
@@ -29,7 +29,7 @@ export const About = () => (
         <Reveal delay={0.3}>
           <p
             data-testid="sobre-text-2"
-            className="mt-5 max-w-xl text-base leading-relaxed text-[#754F55]"
+            className="mt-5 max-w-xl text-base leading-relaxed text-[#827168]"
           >
             Com atendimento personalizado, técnicas atualizadas e um ambiente
             acolhedor, nossa equipe trabalha para entregar resultados que
@@ -43,7 +43,7 @@ export const About = () => (
           <img
             src={IMAGES.salonMirrors}
             alt="Interior do Senhorita M Espaço de Beleza com espelhos arqueados iluminados"
-            className="aspect-[3/4] w-full rounded-[1.4rem] border border-[#E9C8C2] object-cover shadow-[0_25px_50px_-25px_rgba(61,16,32,0.25)]"
+            className="aspect-[3/4] w-full rounded-[1.4rem] border border-[#ECCEC8] object-cover shadow-[0_25px_50px_-25px_rgba(44,24,16,0.25)]"
             loading="lazy"
             decoding="async"
             data-testid="sobre-image-salao"
@@ -53,7 +53,7 @@ export const About = () => (
           <img
             src={IMAGES.hairstyle}
             alt="Penteado com ondas feito na Senhorita M Espaço de Beleza"
-            className="aspect-[3/4] w-full rounded-[1.4rem] border border-[#E9C8C2] object-cover shadow-[0_25px_50px_-25px_rgba(61,16,32,0.25)]"
+            className="aspect-[3/4] w-full rounded-[1.4rem] border border-[#ECCEC8] object-cover shadow-[0_25px_50px_-25px_rgba(44,24,16,0.25)]"
             loading="lazy"
             decoding="async"
             data-testid="sobre-image-penteado"

@@ -19,7 +19,7 @@ const PairSlide = ({ pair, category, testId }) => (
         alt={`Antes — ${category} na Senhorita M`}
         className="rounded-2xl"
       />
-      <span className="absolute left-3 top-3 rounded-full bg-[#3D1020]/85 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#FFF7F2] backdrop-blur-sm">
+      <span className="absolute left-3 top-3 rounded-full bg-[#2C1810]/85 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#FDFBF7] backdrop-blur-sm">
         Antes
       </span>
     </div>
@@ -33,15 +33,15 @@ const PairSlide = ({ pair, category, testId }) => (
         alt={`Depois — ${category} na Senhorita M`}
         className="rounded-2xl"
       />
-      <span className="absolute left-3 top-3 rounded-full bg-[#78162F] px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.25em] text-white">
+      <span className="absolute left-3 top-3 rounded-full bg-[#B05B4B] px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.25em] text-white">
         Depois
       </span>
     </div>
-    <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#E9C8C2] bg-[#FFF7F2] text-[#78162F] shadow-lg">
+    <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#ECCEC8] bg-[#FDFBF7] text-[#B05B4B] shadow-lg">
       <MoveRight size={18} strokeWidth={1.8} />
     </span>
     {pair?.label && (
-      <p className="col-span-2 mt-1 text-center font-serif text-lg italic text-[#78162F]">
+      <p className="col-span-2 mt-1 text-center font-serif text-lg italic text-[#B05B4B]">
         {pair.label}
       </p>
     )}
@@ -83,8 +83,8 @@ export const BeforeAfter = () => {
             }}
             className={`rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] transition-[background-color,color,border-color] duration-300 ${
               cat === c.id
-                ? "bg-[#78162F] text-white shadow-[0_8px_18px_-8px_rgba(120,22,47,0.6)]"
-                : "border border-[#78162F]/40 text-[#620D24] hover:border-[#78162F] hover:bg-[#FCECE7]"
+                ? "bg-[#B05B4B] text-white shadow-[0_8px_18px_-8px_rgba(176,91,75,0.6)]"
+                : "border border-[#B05B4B]/40 text-[#7F3B2E] hover:border-[#B05B4B] hover:bg-[#FAF0EE]"
             }`}
           >
             {c.label}
@@ -137,7 +137,7 @@ export const BeforeAfter = () => {
             data-testid="antes-depois-prev"
             onClick={() => emblaApi?.scrollPrev()}
             aria-label="Foto anterior"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#78162F]/40 text-[#620D24] transition-[background-color,color,border-color] duration-300 hover:border-[#78162F] hover:bg-[#78162F] hover:text-white"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#B05B4B]/40 text-[#7F3B2E] transition-[background-color,color,border-color] duration-300 hover:border-[#B05B4B] hover:bg-[#B05B4B] hover:text-white"
           >
             <ChevronLeft size={18} strokeWidth={1.8} />
           </button>
@@ -149,7 +149,7 @@ export const BeforeAfter = () => {
                 onClick={() => emblaApi?.scrollTo(i)}
                 aria-label={`Ir para o par ${i + 1}`}
                 className={`h-2 rounded-full transition-[width,background-color] duration-300 ${
-                  selected === i ? "w-6 bg-[#78162F]" : "w-2 bg-[#E9C8C2]"
+                  selected === i ? "w-6 bg-[#B05B4B]" : "w-2 bg-[#ECCEC8]"
                 }`}
               />
             ))}
@@ -158,7 +158,7 @@ export const BeforeAfter = () => {
             data-testid="antes-depois-next"
             onClick={() => emblaApi?.scrollNext()}
             aria-label="Próxima foto"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#78162F]/40 text-[#620D24] transition-[background-color,color,border-color] duration-300 hover:border-[#78162F] hover:bg-[#78162F] hover:text-white"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#B05B4B]/40 text-[#7F3B2E] transition-[background-color,color,border-color] duration-300 hover:border-[#B05B4B] hover:bg-[#B05B4B] hover:text-white"
           >
             <ChevronRight size={18} strokeWidth={1.8} />
           </button>

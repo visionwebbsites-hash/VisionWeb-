@@ -1,62 +1,124 @@
-import { Link } from "react-router-dom";
-import { ArrowRight, Eye, Feather, Hand, MapPin, Scissors, Sparkles, Waves } from "lucide-react";
-import { WA_LINK, scrollToSection, trackWhatsAppConversion } from "../data/site";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { MapPin } from "lucide-react";
+import { IMAGES, WA_LINK, scrollToSection, trackWhatsAppConversion } from "../data/site";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
-const QUICK_SERVICES = [
-  { path: "/cabelos", label: "Cabelos", icon: Scissors },
-  { path: "/manicure", label: "Unhas", icon: Hand },
-  { path: "/cilios", label: "Cílios", icon: Eye },
-  { path: "/sobrancelhas", label: "Sobrancelhas", icon: Feather },
-  { path: "/maquiagem", label: "Maquiagem", icon: Sparkles },
-  { path: "/estetica", label: "Estética", icon: Waves },
-];
+const EASE = [0.22, 1, 0.36, 1];
 
-export const Hero = () => (
-  <>
-    <section id="inicio" data-testid="hero-section" className="sm-brand-hero">
-      <div className="sm-brand-hero__photo">
-        <img src="/images/senhorita-m-hero.webp"
-          alt="Cabelos loiros iluminados — trabalho da Senhorita M"
-          loading="eager" fetchPriority="high" decoding="async"
-          width="1078" height="1320" data-testid="hero-main-image" />
-      </div>
-      <div className="sm-brand-hero__content">
-        <p className="sm-brand-hero__location" data-testid="hero-badge-location">
-          <MapPin size={15} strokeWidth={1.7} aria-hidden="true" />
-          Santa Mônica · Florianópolis
-        </p>
-        <h1 data-testid="hero-headline">
-          Beleza, cuidado<br className="sm-brand-desktop-break" /> e bem-estar
-          <em>em um só lugar.</em>
-        </h1>
-        <p className="sm-brand-hero__description" data-testid="hero-subtitle">
-          Cabelos, unhas, cílios, sobrancelhas, maquiagem e estética com qualidade e atendimento personalizado.
-        </p>
-        <div className="sm-brand-hero__actions">
-          <a data-testid="hero-primary-cta-whatsapp" className="sm-brand-button sm-brand-button--cream"
-            href={WA_LINK} onClick={() => trackWhatsAppConversion("home", "hero")}
-            target="_blank" rel="noopener noreferrer">
-            <WhatsAppIcon size={18} /> Agendar pelo WhatsApp
-          </a>
-          <a data-testid="hero-secondary-cta-servicos" href="#servicos"
-            onClick={(e) => { e.preventDefault(); scrollToSection("servicos"); }}
-            className="sm-brand-button sm-brand-button--outline">
-            Conhecer serviços <ArrowRight size={16} aria-hidden="true" />
-          </a>
+const MaskedLine = ({ children, delay }) => (
+  <span className="block overflow-hidden pb-1">
+    <motion.span
+      className="block"
+      initial={{ y: "115%" }}
+      animate={{ y: 0 }}
+      transition={{ duration: 1.1, delay, ease: EASE }}
+    >
+      {children}
+    </motion.span>
+  </span>
+);
+
+export const Hero = () => {
+  const { scrollY } = useScroll();
+  const yMain = useTransform(scrollY, [0, 700], [0, 70]);
+
+  return (
+    <section
+      id="inicio"
+      data-testid="hero-section"
+      className="grain relative overflow-hidden pt-[68px]"
+      style={{
+        background:
+          "radial-gradient(circle at 50% 0%, rgba(192,108,92,0.13) 0%, rgba(253,251,247,0) 68%)",
+      }}
+    >
+      <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 pb-20 pt-12 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:pb-28 lg:pt-20 lg:px-8">
+        <div className="lg:col-span-6">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.15, ease: EASE }}
+            className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#ECCEC8] bg-white/70 px-4 py-2"
+            data-testid="hero-badge-location"
+          >
+            <MapPin size={13} className="text-[#B05B4B]" strokeWidth={2} />
+            <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#7F3B2E]">
+              Santa Mônica • Florianópolis
+            </span>
+          </motion.div>
+
+          <h1
+            data-testid="hero-headline"
+            className="font-serif text-[2.9rem] font-medium leading-[1.02] tracking-tight text-[#2C1810] sm:text-6xl lg:text-[4.4rem]"
+          >
+            <MaskedLine delay={0.25}>BELEZA QUE</MaskedLine>
+            <MaskedLine delay={0.37}>VALORIZA A SUA</MaskedLine>
+            <MaskedLine delay={0.49}>
+              <em className="italic text-[#B05B4B]">ESSÊNCIA</em>
+            </MaskedLine>
+          </h1>
+
+          <motion.p
+            data-testid="hero-subtitle"
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.7, ease: EASE }}
+            className="mt-7 max-w-md text-base leading-relaxed text-[#827168] sm:text-lg"
+          >
+            Um espaço pensado para você se cuidar, se sentir ainda mais bonita e
+            viver uma experiência de beleza completa em Florianópolis.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.85, ease: EASE }}
+            className="mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center"
+          >
+            <a
+              data-testid="hero-primary-cta-whatsapp"
+              href={WA_LINK}
+              onClick={() => trackWhatsAppConversion("home", "hero")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#B05B4B] px-8 py-4 text-sm font-semibold uppercase tracking-[0.1em] text-white shadow-[0_14px_30px_-10px_rgba(176,91,75,0.6)] transition-[transform,background-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:bg-[#984A3B]"
+            >
+              <WhatsAppIcon size={17} />
+              Agendar pelo WhatsApp
+            </a>
+            <a
+              data-testid="hero-secondary-cta-servicos"
+              href="#servicos"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection("servicos");
+              }}
+              className="inline-flex items-center justify-center rounded-full border border-[#B05B4B]/45 px-8 py-4 text-sm font-semibold uppercase tracking-[0.1em] text-[#7F3B2E] transition-[transform,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-[#B05B4B] hover:bg-[#FAF0EE]"
+            >
+              Conhecer nossos serviços
+            </a>
+          </motion.div>
+        </div>
+
+        <div className="relative lg:col-span-6">
+          <motion.div
+            style={{ y: yMain }}
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.2, delay: 0.4, ease: EASE }}
+            className="relative z-10 mx-auto w-full max-w-[440px] overflow-hidden rounded-[1.6rem] border border-[#ECCEC8] shadow-[0_30px_60px_-25px_rgba(44,24,16,0.28)] lg:ml-auto lg:mr-0"
+          >
+            <img
+              src={IMAGES.heroBanner}
+              alt="Senhorita M Espaço de Beleza — Mais brilho, beleza e confiança. Resultado feito no Senhorita M."
+              className="block h-auto w-full"
+              loading="eager"
+              decoding="async"
+              data-testid="hero-main-image"
+            />
+          </motion.div>
         </div>
       </div>
     </section>
-    <nav className="sm-brand-quick" aria-label="Serviços do salão">
-      <div className="sm-brand-quick__grid">
-        {QUICK_SERVICES.map(({ path, label, icon: Icon }) => (
-          <Link key={path} to={path} className="sm-brand-quick__link">
-            <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
-            <span>{label}</span>
-            <ArrowRight size={17} strokeWidth={1.6} aria-hidden="true" />
-          </Link>
-        ))}
-      </div>
-    </nav>
-  </>
-);
+  );
+};

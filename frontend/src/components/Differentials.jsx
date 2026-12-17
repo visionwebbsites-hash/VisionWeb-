@@ -8,7 +8,7 @@ export const Differentials = () => (
   <section
     id="diferenciais"
     data-testid="diferenciais-section"
-    className="bg-[#FFF7F2] py-20 sm:py-28"
+    className="bg-[#FDFBF7] py-20 sm:py-28"
   >
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <SectionHeading
@@ -24,17 +24,17 @@ export const Differentials = () => (
             <Reveal key={item} delay={i * 0.08}>
               <div
                 data-testid={`diferencial-item-${i}`}
-                className="group border-t border-[#E9C8C2] pt-7 transition-colors duration-300 hover:border-[#78162F]"
+                className="group border-t border-[#ECCEC8] pt-7 transition-colors duration-300 hover:border-[#B05B4B]"
               >
                 <div className="flex items-center justify-between">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FCECE7] text-[#78162F] transition-transform duration-300 group-hover:-translate-y-1">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FAF0EE] text-[#B05B4B] transition-transform duration-300 group-hover:-translate-y-1">
                     <Icon size={20} strokeWidth={1.5} />
                   </span>
-                  <span className="font-serif text-lg italic text-[#A46C43]/70">
+                  <span className="font-serif text-lg italic text-[#C06C5C]/70">
                     0{i + 1}
                   </span>
                 </div>
-                <h3 className="mt-5 font-serif text-xl font-medium leading-snug text-[#3D1020] sm:text-2xl">
+                <h3 className="mt-5 font-serif text-xl font-medium leading-snug text-[#2C1810] sm:text-2xl">
                   {item}
                 </h3>
               </div>

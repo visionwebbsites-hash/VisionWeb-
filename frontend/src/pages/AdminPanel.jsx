@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowDown, ArrowUp, ImagePlus, LogOut, Trash2, Video } from "lucide-react";
-import { api, mediaUrl, formatApiError } from "../lib/api";
+import { api, API, formatApiError } from "../lib/api";
 import { ESTETICA_PROCEDURES, IMAGES } from "../data/site";
 import ReviewsTab from "../components/admin/ReviewsTab";
 
+const BASE = API.replace(/\/api$/, "");
 const CATEGORIES = [
   { id: "cabelos", label: "Cabelos" },
   { id: "manicure", label: "Manicure" },
@@ -266,7 +267,7 @@ function GalleryTab() {
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {items.map((m, i) => (
           <div key={m.id} className="overflow-hidden rounded-2xl border border-[#ECCEC8] bg-white" data-testid={`admin-media-${m.id}`}>
-            <img src={mediaUrl(m.url, m.updated_at)} alt={m.filename || "Foto da galeria"} className="aspect-[3/4] w-full object-cover" loading="lazy" />
+            <img src={`${BASE}${m.url}${m.updated_at ? `?v=${encodeURIComponent(m.updated_at)}` : ""}`} alt={m.filename || "Foto da galeria"} className="aspect-[3/4] w-full object-cover" loading="lazy" />
             <label className="mx-3 mt-3 block text-xs font-semibold text-[#7F3B2E]">
               Substituir foto
               <input type="file" accept="image/*" disabled={busy} aria-label={`Substituir foto ${i + 1}`}
@@ -416,7 +417,7 @@ function BannersTab() {
         {items.map((b) => (
           <div key={b.id} data-testid={`admin-banner-${b.id}`} className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#ECCEC8] bg-white p-4">
             {b.image_url && (
-              <img src={mediaUrl(b.image_url)} alt={b.title} className="h-12 w-12 rounded-full border border-[#ECCEC8] object-cover" />
+              <img src={`${BASE}${b.image_url}`} alt={b.title} className="h-12 w-12 rounded-full border border-[#ECCEC8] object-cover" />
             )}
             <div className="min-w-0 flex-1">
               <p className="truncate font-serif text-lg italic text-[#2C1810]">{b.title}</p>

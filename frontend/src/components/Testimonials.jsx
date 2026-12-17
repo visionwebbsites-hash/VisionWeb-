@@ -8,7 +8,7 @@ const Stars = ({ rating }) => (
   <div className="flex gap-1" aria-label={`Avaliação: ${rating} de 5 estrelas`}>
     {Array.from({ length: 5 }).map((_, i) => (
       <Star key={i} size={15} aria-hidden="true" className={
-        i < rating ? "fill-[#78162F] text-[#78162F]" : "text-[#D3A297]"
+        i < rating ? "fill-[#B05B4B] text-[#B05B4B]" : "text-[#D3A297]"
       } />
     ))}
   </div>
@@ -17,18 +17,18 @@ const Stars = ({ rating }) => (
 const ReviewCard = ({ review, testId }) => (
   <figure
     data-testid={testId}
-    className="flex h-full flex-col gap-5 rounded-3xl border border-[#E9C8C2] bg-white p-7 shadow-[0_1px_2px_rgba(61,16,32,0.04)] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-[#78162F]/50 hover:shadow-[0_20px_40px_-20px_rgba(61,16,32,0.16)]"
+    className="flex h-full flex-col gap-5 rounded-3xl border border-[#ECCEC8] bg-white p-7 shadow-[0_1px_2px_rgba(44,24,16,0.04)] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-[#B05B4B]/50 hover:shadow-[0_20px_40px_-20px_rgba(44,24,16,0.16)]"
   >
     <div className="flex items-center justify-between">
-      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FCECE7] text-[#78162F]">
+      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FAF0EE] text-[#B05B4B]">
         <Quote size={16} strokeWidth={1.6} />
       </span>
       <Stars rating={review.rating} />
     </div>
-    <blockquote className="flex-1 font-serif text-base italic leading-relaxed text-[#532A35]">
+    <blockquote className="flex-1 font-serif text-base italic leading-relaxed text-[#4A3B34]">
       “{review.text}”
     </blockquote>
-    <figcaption className="border-t border-[#E9C8C2]/70 pt-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#78162F]">
+    <figcaption className="border-t border-[#ECCEC8]/70 pt-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B05B4B]">
       {review.name}
     </figcaption>
   </figure>
@@ -57,7 +57,7 @@ export const Testimonials = () => {
     <section
       id="depoimentos"
       data-testid="depoimentos-section"
-      className="bg-[#F8E9E4] py-20 sm:py-28"
+      className="bg-[#F9F5F0] py-20 sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
@@ -96,7 +96,7 @@ export const Testimonials = () => {
                 onClick={() => emblaApi?.scrollTo(i)}
                 aria-label={`Ir para a avaliação ${i + 1}`}
                 className={`h-2 rounded-full transition-[width,background-color] duration-300 ${
-                  selected === i ? "w-6 bg-[#78162F]" : "w-2 bg-[#E9C8C2]"
+                  selected === i ? "w-6 bg-[#B05B4B]" : "w-2 bg-[#ECCEC8]"
                 }`}
               />
             ))}

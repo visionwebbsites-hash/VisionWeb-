@@ -22,6 +22,7 @@ export const Reveal = ({
 );
 
 export const SectionHeading = ({
+  chapter,
   eyebrow,
   title,
   sub,
@@ -36,12 +37,14 @@ export const SectionHeading = ({
       <Reveal>
         <p
           className={`flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.3em] ${
-            dark ? "text-[#F0C79E]" : "text-[#78162F]"
+            dark ? "text-[#E0A795]" : "text-[#B05B4B]"
           }`}
         >
-          
+          <span className="font-serif text-base italic tracking-normal">
+            {chapter}
+          </span>
           <span
-            className={`h-px w-8 ${dark ? "bg-[#F0C79E]/50" : "bg-[#78162F]/40"}`}
+            className={`h-px w-8 ${dark ? "bg-[#E0A795]/50" : "bg-[#B05B4B]/40"}`}
           />
           {eyebrow}
         </p>
@@ -49,7 +52,7 @@ export const SectionHeading = ({
       <Reveal delay={0.1}>
         <h2
           className={`max-w-3xl text-balance font-serif text-3xl font-medium leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl ${
-            dark ? "text-[#FFF7F2]" : "text-[#3D1020]"
+            dark ? "text-[#FDFBF7]" : "text-[#2C1810]"
           }`}
         >
           {title}
@@ -59,7 +62,7 @@ export const SectionHeading = ({
         <Reveal delay={0.18}>
           <p
             className={`max-w-xl text-base leading-relaxed sm:text-lg ${
-              dark ? "text-[#F1DBD4]" : "text-[#754F55]"
+              dark ? "text-[#D8BFB6]" : "text-[#827168]"
             }`}
           >
             {sub}
@@ -80,16 +83,16 @@ export const CtaButton = ({
   icon,
 }) => {
   const base =
-    "inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.1em] transition-[transform,box-shadow,background-color,color,border-color] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78162F]";
+    "inline-flex items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-semibold uppercase tracking-[0.1em] transition-[transform,box-shadow,background-color,color,border-color] duration-300 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B05B4B]";
   const styles = {
     primary:
-      "bg-[#78162F] text-white shadow-[0_10px_25px_-8px_rgba(120,22,47,0.55)] hover:bg-[#580D22] hover:shadow-[0_16px_32px_-10px_rgba(152,74,59,0.6)]",
+      "bg-[#B05B4B] text-white shadow-[0_10px_25px_-8px_rgba(176,91,75,0.55)] hover:bg-[#984A3B] hover:shadow-[0_16px_32px_-10px_rgba(152,74,59,0.6)]",
     outline:
-      "border border-[#78162F]/45 bg-transparent text-[#620D24] hover:border-[#78162F] hover:bg-[#FCECE7]",
+      "border border-[#B05B4B]/45 bg-transparent text-[#7F3B2E] hover:border-[#B05B4B] hover:bg-[#FAF0EE]",
     ghostDark:
-      "border border-[#FFF7F2]/35 bg-transparent text-[#FFF7F2] hover:bg-[#FFF7F2]/10",
+      "border border-[#FDFBF7]/35 bg-transparent text-[#FDFBF7] hover:bg-[#FDFBF7]/10",
     light:
-      "bg-[#FFF7F2] text-[#620D24] shadow-[0_14px_30px_-12px_rgba(0,0,0,0.45)] hover:bg-white",
+      "bg-[#FDFBF7] text-[#7F3B2E] shadow-[0_14px_30px_-12px_rgba(0,0,0,0.45)] hover:bg-white",
   };
   return (
     <a
