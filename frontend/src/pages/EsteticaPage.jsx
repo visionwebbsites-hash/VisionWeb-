@@ -49,7 +49,7 @@ export default function EsteticaPage() {
   const bookingLink = waLinkForCategory("estetica");
 
   return (
-    <div className="bg-[#FDFBF7] text-[#2C1810]">
+    <div className="bg-[#FFF7F2] text-[#3D1020]">
       <Seo
         title="Estética Corporal em Santa Mônica, Florianópolis | Senhorita M"
         description="Drenagem linfática, massagens modeladora, relaxante e terapêutica, shiatsu e ventosaterapia na Senhorita M, Santa Mônica, Florianópolis. Agende pelo WhatsApp."
@@ -61,14 +61,14 @@ export default function EsteticaPage() {
           className="grain relative overflow-hidden pt-[68px]"
           style={{
             background:
-              "radial-gradient(circle at 50% 0%, rgba(192,108,92,0.13) 0%, rgba(253,251,247,0) 68%)",
+              "radial-gradient(circle at 50% 0%, rgba(120,22,47,0.10) 0%, rgba(255,247,242,0) 68%)",
           }}
         >
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:px-8 lg:pb-20 lg:pt-20">
             <div className="text-center lg:text-left">
             <Reveal>
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#B05B4B]">
-                <Link to="/" className="transition-colors hover:text-[#7F3B2E]" data-testid="breadcrumb-home">
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#78162F]">
+                <Link to="/" className="transition-colors hover:text-[#620D24]" data-testid="breadcrumb-home">
                   Início
                 </Link>
                 {" / "}
@@ -84,7 +84,7 @@ export default function EsteticaPage() {
               </h1>
             </Reveal>
             <Reveal delay={0.18}>
-              <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#827168] sm:text-lg lg:mx-0 lg:text-xl">
+              <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#754F55] sm:text-lg lg:mx-0 lg:text-xl">
                 Cuidados corporais pensados para o seu bem-estar, em um ambiente
                 acolhedor em Santa Mônica, Florianópolis.
               </p>
@@ -97,20 +97,20 @@ export default function EsteticaPage() {
                   onClick={() => trackWhatsAppConversion("estetica", "hero")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 rounded-full bg-[#B05B4B] px-8 py-4 text-sm font-semibold uppercase tracking-[0.1em] text-white shadow-[0_14px_30px_-10px_rgba(176,91,75,0.6)] transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-[#984A3B]"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-[#78162F] px-8 py-4 text-sm font-semibold uppercase tracking-[0.1em] text-white shadow-[0_14px_30px_-10px_rgba(120,22,47,0.6)] transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-[#580D22]"
                 >
                   <WhatsAppIcon size={17} />
                   Agendar pelo WhatsApp
                 </a>
-                <p className="flex items-center gap-1.5 text-xs text-[#827168]">
-                  <MapPin size={12} className="text-[#B05B4B]" />
+                <p className="flex items-center gap-1.5 text-xs text-[#754F55]">
+                  <MapPin size={12} className="text-[#78162F]" />
                   {ADDRESS.street} — {ADDRESS.district}, Florianópolis
                 </p>
               </div>
             </Reveal>
             </div>
             <Reveal delay={0.18}>
-              <div className="overflow-hidden rounded-[2rem] border border-[#ECCEC8] shadow-[0_24px_60px_-28px_rgba(44,24,16,0.35)]">
+              <div className="overflow-hidden rounded-[2rem] border border-[#E9C8C2] shadow-[0_24px_60px_-28px_rgba(61,16,32,0.35)]">
                 <img
                   src={highlightImage}
                   alt="Atendimento profissional de massagem e bem-estar no espaço de estética da Senhorita M"
@@ -123,10 +123,10 @@ export default function EsteticaPage() {
           </div>
         </section>
 
-        <section className="bg-[#F9F5F0] py-16 sm:py-20" data-testid="estetica-procedures-section">
+        <section className="bg-[#F8E9E4] py-16 sm:py-20" data-testid="estetica-procedures-section">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {loading && <p role="status" className="mb-8 text-center text-sm text-[#827168]">Carregando fotos. Isso pode levar alguns instantes...</p>}
-            {loadError && <div role="alert" className="mb-8 text-center text-sm text-[#7F3B2E]"><p>Não foi possível carregar as fotos agora.</p><button type="button" onClick={() => setReloadCount((value) => value + 1)} className="mt-3 rounded-full border border-[#ECCEC8] bg-white px-5 py-2 font-semibold">Tentar novamente</button></div>}
+            {loading && <p role="status" className="mb-8 text-center text-sm text-[#754F55]">Carregando fotos. Isso pode levar alguns instantes...</p>}
+            {loadError && <div role="alert" className="mb-8 text-center text-sm text-[#620D24]"><p>Não foi possível carregar as fotos agora.</p><button type="button" onClick={() => setReloadCount((value) => value + 1)} className="mt-3 rounded-full border border-[#E9C8C2] bg-white px-5 py-2 font-semibold">Tentar novamente</button></div>}
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {ESTETICA_PROCEDURES.map((p, i) => {
                 const media = imgFor(p.key);
@@ -134,7 +134,7 @@ export default function EsteticaPage() {
                   <Reveal key={p.key} delay={i * 0.06} className="h-full">
                     <article
                       data-testid={`estetica-card-${p.key}`}
-                      className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#ECCEC8] bg-white shadow-[0_1px_2px_rgba(44,24,16,0.04)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-20px_rgba(44,24,16,0.16)]"
+                      className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#E9C8C2] bg-white shadow-[0_1px_2px_rgba(61,16,32,0.04)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-20px_rgba(61,16,32,0.16)]"
                     >
                       {media ? (
                         <img
@@ -145,53 +145,53 @@ export default function EsteticaPage() {
                           decoding="async"
                         />
                       ) : (
-                        <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#FAF0EE] to-[#EFE7DF]">
-                          <Flower2 size={22} className="text-[#B05B4B]" strokeWidth={1.5} />
-                          <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#B05B4B]/80">
+                        <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#FCECE7] to-[#F0DCD5]">
+                          <Flower2 size={22} className="text-[#78162F]" strokeWidth={1.5} />
+                          <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#78162F]/80">
                             {loading ? "Carregando imagem..." : loadError ? "Imagem indisponível no momento" : "Imagem em breve"}
                           </span>
                         </div>
                       )}
                       <div className="flex flex-1 flex-col p-6 sm:p-7">
-                        <h2 className="font-serif text-2xl font-medium text-[#2C1810]">
+                        <h2 className="font-serif text-2xl font-medium text-[#3D1020]">
                           {p.name}
                         </h2>
-                        <p className="mt-3 flex-1 text-sm leading-relaxed text-[#4A3B34]">
+                        <p className="mt-3 flex-1 text-sm leading-relaxed text-[#532A35]">
                           {p.desc}
                         </p>
-                        <p className="mt-3 text-xs italic text-[#B05B4B]">{p.benefit}</p>
+                        <p className="mt-3 text-xs italic text-[#78162F]">{p.benefit}</p>
                       </div>
                     </article>
                   </Reveal>
                 );
               })}
             </div>
-            <p className="mt-10 text-center text-xs text-[#827168]">
+            <p className="mt-10 text-center text-xs text-[#754F55]">
               Imagens ilustrativas. Atendimentos de estética e bem-estar, sem finalidade médica.
             </p>
           </div>
         </section>
 
-        <section className="border-t border-[#ECCEC8] bg-[#FDFBF7] py-14">
+        <section className="border-t border-[#E9C8C2] bg-[#FFF7F2] py-14">
           <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-4 px-4">
             <Link
               data-testid="estetica-link-cabelos"
               to="/cabelos"
-              className="rounded-full border border-[#B05B4B]/45 px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#7F3B2E] transition-colors duration-300 hover:border-[#B05B4B] hover:bg-[#FAF0EE]"
+              className="rounded-full border border-[#78162F]/45 px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#620D24] transition-colors duration-300 hover:border-[#78162F] hover:bg-[#FCECE7]"
             >
               Cabelos
             </Link>
             <Link
               data-testid="estetica-link-manicure"
               to="/manicure"
-              className="rounded-full border border-[#B05B4B]/45 px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#7F3B2E] transition-colors duration-300 hover:border-[#B05B4B] hover:bg-[#FAF0EE]"
+              className="rounded-full border border-[#78162F]/45 px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#620D24] transition-colors duration-300 hover:border-[#78162F] hover:bg-[#FCECE7]"
             >
               Manicure
             </Link>
             <Link
               data-testid="estetica-link-inicio"
               to="/"
-              className="rounded-full border border-[#ECCEC8] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#827168] transition-colors duration-300 hover:bg-[#F9F5F0]"
+              className="rounded-full border border-[#E9C8C2] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#754F55] transition-colors duration-300 hover:bg-[#F8E9E4]"
             >
               Página inicial
             </Link>

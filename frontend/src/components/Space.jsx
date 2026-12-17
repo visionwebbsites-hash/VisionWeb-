@@ -6,7 +6,7 @@ export const Space = () => (
   <section
     id="espaco"
     data-testid="nosso-espaco-section"
-    className="bg-[#F9F5F0] py-20 sm:py-28"
+    className="bg-[#F8E9E4] py-20 sm:py-28"
   >
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <SectionHeading
@@ -40,7 +40,7 @@ export const Space = () => (
             />
           </Reveal>
           <Reveal delay={0.25}>
-            <p className="max-w-xs text-sm italic leading-relaxed text-[#827168] lg:pl-2">
+            <p className="max-w-xs text-sm italic leading-relaxed text-[#754F55] lg:pl-2">
               “Cada detalhe do espaço foi pensado para que o seu momento de
               beleza seja também um momento de descanso.”
             </p>

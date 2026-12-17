@@ -7,7 +7,7 @@ const ICONS = [HeartHandshake, Award, Flower2, Sparkles];
 export const TrustBar = () => (
   <section
     data-testid="trust-bar-section"
-    className="border-y border-[#ECCEC8]/80 bg-[#F9F5F0]"
+    className="border-y border-[#E9C8C2]/80 bg-[#F8E9E4]"
   >
     <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:px-6 lg:grid-cols-4 lg:px-8">
       {TRUST_ITEMS.map((item, i) => {
@@ -18,10 +18,10 @@ export const TrustBar = () => (
               data-testid={`trust-item-${i}`}
               className="flex items-center gap-3.5"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#B05B4B]/25 bg-white text-[#B05B4B]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#78162F]/25 bg-white text-[#78162F]">
                 <Icon size={18} strokeWidth={1.6} />
               </span>
-              <p className="text-sm font-medium leading-snug text-[#4A3B34]">
+              <p className="text-sm font-medium leading-snug text-[#532A35]">
                 {item}
               </p>
             </div>

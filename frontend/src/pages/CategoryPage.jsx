@@ -89,7 +89,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
   }, [category, reloadCount]);
 
   return (
-    <div className="bg-[#FDFBF7] text-[#2C1810]">
+    <div className="bg-[#FFF7F2] text-[#3D1020]">
       <Seo title={seoTitle} description={seoDesc} path={path} />
       <Header />
       <main>
@@ -97,7 +97,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
           className="grain relative overflow-hidden pt-[68px]"
           style={{
             background:
-              "radial-gradient(circle at 50% 0%, rgba(192,108,92,0.13) 0%, rgba(253,251,247,0) 68%)",
+              "radial-gradient(circle at 50% 0%, rgba(120,22,47,0.10) 0%, rgba(255,247,242,0) 68%)",
           }}
         >
           <div
@@ -109,8 +109,8 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
           >
             <div className={highlightImage ? "text-center lg:text-left" : "text-center"}>
             <Reveal>
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#B05B4B]">
-                <Link to="/" className="transition-colors hover:text-[#7F3B2E]" data-testid="breadcrumb-home">
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#78162F]">
+                <Link to="/" className="transition-colors hover:text-[#620D24]" data-testid="breadcrumb-home">
                   Início
                 </Link>
                 {" / "}
@@ -128,7 +128,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
               </h1>
             </Reveal>
             <Reveal delay={0.18}>
-              <p className={`mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#827168] sm:text-lg ${highlightImage ? "lg:mx-0 lg:text-xl" : ""}`}>
+              <p className={`mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#754F55] sm:text-lg ${highlightImage ? "lg:mx-0 lg:text-xl" : ""}`}>
                 {intro}
               </p>
             </Reveal>
@@ -140,13 +140,13 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
                   onClick={() => trackWhatsAppConversion(category, "hero")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 rounded-full bg-[#B05B4B] px-8 py-4 text-sm font-semibold uppercase tracking-[0.1em] text-white shadow-[0_14px_30px_-10px_rgba(176,91,75,0.6)] transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-[#984A3B]"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-[#78162F] px-8 py-4 text-sm font-semibold uppercase tracking-[0.1em] text-white shadow-[0_14px_30px_-10px_rgba(120,22,47,0.6)] transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-[#580D22]"
                 >
                   <WhatsAppIcon size={17} />
                   Agendar pelo WhatsApp
                 </a>
-                <p className="flex items-center gap-1.5 text-xs text-[#827168]">
-                  <MapPin size={12} className="text-[#B05B4B]" />
+                <p className="flex items-center gap-1.5 text-xs text-[#754F55]">
+                  <MapPin size={12} className="text-[#78162F]" />
                   {ADDRESS.street} — {ADDRESS.district}, Florianópolis
                 </p>
               </div>
@@ -154,7 +154,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
             </div>
             {highlightImage && (
               <Reveal delay={0.18}>
-                <div className="overflow-hidden rounded-[2rem] border border-[#ECCEC8] shadow-[0_24px_60px_-28px_rgba(44,24,16,0.35)]">
+                <div className="overflow-hidden rounded-[2rem] border border-[#E9C8C2] shadow-[0_24px_60px_-28px_rgba(61,16,32,0.35)]">
                   <img
                     src={highlightImage}
                     alt={`Trabalhos de ${title} realizados na Senhorita M`}
@@ -168,19 +168,19 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
           </div>
         </section>
 
-        <section className="bg-[#F9F5F0] py-16 sm:py-20" data-testid="category-gallery-section">
+        <section className="bg-[#F8E9E4] py-16 sm:py-20" data-testid="category-gallery-section">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {service && (
               <Reveal>
                 <div className="mb-12 text-center">
-                  <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#B05B4B]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#78162F]">
                     Serviços de {title}
                   </p>
                   <ul className="mx-auto mt-5 flex max-w-4xl flex-wrap justify-center gap-3">
                     {service.items.map((item) => (
                       <li
                         key={item}
-                        className="rounded-full border border-[#ECCEC8] bg-white px-5 py-2.5 text-sm font-medium text-[#4A3B34] sm:text-base"
+                        className="rounded-full border border-[#E9C8C2] bg-white px-5 py-2.5 text-sm font-medium text-[#532A35] sm:text-base"
                       >
                         {item}
                       </li>
@@ -190,25 +190,25 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
               </Reveal>
             )}
             <Reveal>
-              <h2 className="text-center font-serif text-3xl font-medium text-[#2C1810] sm:text-4xl">
+              <h2 className="text-center font-serif text-3xl font-medium text-[#3D1020] sm:text-4xl">
                 {category === "cilios" ? "Galeria de cílios" : "Trabalhos realizados"}
               </h2>
             </Reveal>
-            {loading && <p role="status" className="mt-8 text-center text-sm text-[#827168]">Carregando fotos. Isso pode levar alguns instantes...</p>}
+            {loading && <p role="status" className="mt-8 text-center text-sm text-[#754F55]">Carregando fotos. Isso pode levar alguns instantes...</p>}
             {loadError && (
-              <div role="alert" className="mt-8 text-center text-sm text-[#7F3B2E]">
+              <div role="alert" className="mt-8 text-center text-sm text-[#620D24]">
                 <p>Não foi possível carregar as fotos agora.</p>
-                <button type="button" onClick={() => setReloadCount((value) => value + 1)} className="mt-3 rounded-full border border-[#ECCEC8] bg-white px-5 py-2 font-semibold">Tentar novamente</button>
+                <button type="button" onClick={() => setReloadCount((value) => value + 1)} className="mt-3 rounded-full border border-[#E9C8C2] bg-white px-5 py-2 font-semibold">Tentar novamente</button>
               </div>
             )}
-            {!loading && !loadError && items.length === 0 && <p className="mt-8 text-center text-sm text-[#827168]">Nenhuma foto disponível nesta galeria.</p>}
+            {!loading && !loadError && items.length === 0 && <p className="mt-8 text-center text-sm text-[#754F55]">Nenhuma foto disponível nesta galeria.</p>}
             <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
               {galleryItems.map((m, i) => (
                 <Reveal key={m.id} delay={i * 0.05}>
                   <button
                     data-testid={`category-gallery-item-${i}`}
                     onClick={() => setLightbox(i)}
-                    className="group block w-full overflow-hidden rounded-2xl border border-[#ECCEC8]"
+                    className="group block w-full overflow-hidden rounded-2xl border border-[#E9C8C2]"
                     aria-label={`Ampliar foto ${i + 1} de ${title}`}
                   >
                     <img
@@ -219,7 +219,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
                       decoding="async"
                     />
                   </button>
-                  {isIllustrative(m) && <p className="mt-2 text-xs leading-relaxed text-[#827168]">Imagem ilustrativa gerada por IA. Não representa um trabalho do salão.</p>}
+                  {isIllustrative(m) && <p className="mt-2 text-xs leading-relaxed text-[#754F55]">Imagem ilustrativa gerada por IA. Não representa um trabalho do salão.</p>}
                 </Reveal>
               ))}
             </div>
@@ -227,15 +227,15 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
         </section>
 
         {videos.length > 0 && (
-          <section className="bg-[#FDFBF7] py-16" data-testid="category-videos-section">
+          <section className="bg-[#FFF7F2] py-16" data-testid="category-videos-section">
             <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-              <h2 className="text-center font-serif text-3xl font-medium text-[#2C1810]">
+              <h2 className="text-center font-serif text-3xl font-medium text-[#3D1020]">
                 Vídeos
               </h2>
               <div className="mt-10 grid gap-6 sm:grid-cols-2">
                 {videos.map((v) =>
                   ytId(v.url) ? (
-                    <div key={v.id} className="overflow-hidden rounded-2xl border border-[#ECCEC8]">
+                    <div key={v.id} className="overflow-hidden rounded-2xl border border-[#E9C8C2]">
                       <iframe
                         title={v.title || `Vídeo ${title}`}
                         src={`https://www.youtube.com/embed/${ytId(v.url)}`}
@@ -251,14 +251,14 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
           </section>
         )}
 
-        <section className="border-t border-[#ECCEC8] bg-[#FDFBF7] py-14">
+        <section className="border-t border-[#E9C8C2] bg-[#FFF7F2] py-14">
           <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-4 px-4">
             {CATEGORY_PAGES.filter((page) => page.path !== path).map((p) => (
               <Link
                 key={p.path}
                 data-testid={`category-link-${p.label.toLowerCase().replace(/\s/g, "-")}`}
                 to={p.path}
-                className="rounded-full border border-[#B05B4B]/45 px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#7F3B2E] transition-colors duration-300 hover:border-[#B05B4B] hover:bg-[#FAF0EE]"
+                className="rounded-full border border-[#78162F]/45 px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#620D24] transition-colors duration-300 hover:border-[#78162F] hover:bg-[#FCECE7]"
               >
                 {p.label}
               </Link>
@@ -266,7 +266,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
             <Link
               data-testid="category-link-inicio"
               to="/"
-              className="rounded-full border border-[#ECCEC8] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#827168] transition-colors duration-300 hover:bg-[#F9F5F0]"
+              className="rounded-full border border-[#E9C8C2] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#754F55] transition-colors duration-300 hover:bg-[#F8E9E4]"
             >
               Página inicial
             </Link>
@@ -280,7 +280,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
       {lightbox !== null && galleryItems[lightbox] && (
         <div
           data-testid="gallery-lightbox"
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#2C1810]/95 p-4"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#3D1020]/95 p-4"
           onClick={() => setLightbox(null)}
         >
           <button

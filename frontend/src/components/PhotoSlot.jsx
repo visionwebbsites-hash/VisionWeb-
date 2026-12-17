@@ -12,7 +12,7 @@ export const PhotoSlot = ({
 }) => (
   <figure
     data-testid={testId}
-    className={`group relative overflow-hidden rounded-xl border border-[#ECCEC8] bg-gradient-to-br from-[#FAF0EE] to-[#EFE7DF] shadow-[0_1px_2px_rgba(44,24,16,0.04)] ${ratio} ${className}`}
+    className={`group relative overflow-hidden rounded-xl border border-[#E9C8C2] bg-gradient-to-br from-[#FCECE7] to-[#F0DCD5] shadow-[0_1px_2px_rgba(61,16,32,0.04)] ${ratio} ${className}`}
   >
     {src ? (
       <img
@@ -24,13 +24,13 @@ export const PhotoSlot = ({
       />
     ) : (
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#B05B4B]/30 bg-white/60 text-[#B05B4B]">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#78162F]/30 bg-white/60 text-[#78162F]">
           <Flower2 size={20} strokeWidth={1.5} />
         </span>
-        <figcaption className="font-serif text-lg italic leading-snug text-[#7F3B2E]">
+        <figcaption className="font-serif text-lg italic leading-snug text-[#620D24]">
           {label}
         </figcaption>
-        <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#B05B4B]/80">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#78162F]/80">
           {tag}
         </span>
       </div>
