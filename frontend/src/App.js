@@ -53,14 +53,14 @@ const Home = () => {
   }, [location.hash]);
 
   return (
-    <div className="bg-[#FDFBF7] text-[#2C1810]">
+    <div className="bg-[#FFF7F2] text-[#3D1020]">
       <Seo
         title="Senhorita M Espaço de Beleza | Salão de Beleza em Florianópolis"
         description="Senhorita M Espaço de Beleza em Santa Mônica, Florianópolis. Cabelos, unhas, cílios e sobrancelhas com atendimento personalizado. Agende pelo WhatsApp."
         path="/"
       />
       <Header />
-      <main>
+      <main className="pt-[68px]">
         <PromoBanner />
         <Hero />
         <TrustBar />

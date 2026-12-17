@@ -26,7 +26,7 @@ export const Services = () => (
   <section
     id="servicos"
     data-testid="servicos-section"
-    className="bg-[#F9F5F0] py-20 sm:py-28"
+    className="bg-[#F8E9E4] py-20 sm:py-28"
   >
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <SectionHeading
@@ -44,29 +44,27 @@ export const Services = () => (
             <Reveal key={cat.id} delay={i * 0.08} className={cat.featured ? "md:col-span-2" : ""}>
               <article
                 data-testid={`servicos-category-${cat.id}`}
-                className="group flex h-full flex-col rounded-3xl border border-[#ECCEC8] bg-white p-7 shadow-[0_1px_2px_rgba(44,24,16,0.04)] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-[#B05B4B]/50 hover:shadow-[0_20px_40px_-20px_rgba(44,24,16,0.16)] sm:p-9"
+                className="group flex h-full flex-col rounded-3xl border border-[#E9C8C2] bg-white p-7 shadow-[0_1px_2px_rgba(61,16,32,0.04)] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-[#78162F]/50 hover:shadow-[0_20px_40px_-20px_rgba(61,16,32,0.16)] sm:p-9"
               >
                 <div className="flex items-start justify-between">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FAF0EE] text-[#B05B4B]">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FCECE7] text-[#78162F]">
                     <Icon size={20} strokeWidth={1.6} />
                   </span>
-                  <span className="font-serif text-4xl font-medium italic text-[#ECCEC8]">
-                    0{i + 1}
-                  </span>
+                  
                 </div>
-                <h3 className="mt-6 font-serif text-2xl font-medium text-[#2C1810] sm:text-3xl">
+                <h3 className="mt-6 font-serif text-2xl font-medium text-[#3D1020] sm:text-3xl">
                   {cat.title}
                 </h3>
-                <p className="mt-1.5 text-sm italic text-[#B05B4B]">
+                <p className="mt-1.5 text-sm italic text-[#78162F]">
                   {cat.tagline}
                 </p>
                 <ul className={`mt-6 grid flex-1 grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2 ${cat.featured ? "lg:grid-cols-3" : ""}`}>
                   {cat.items.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-2.5 text-sm text-[#4A3B34]"
+                      className="flex items-start gap-2.5 text-sm text-[#532A35]"
                     >
-                      <span className="mt-0.5 text-[10px] text-[#C06C5C]">✦</span>
+                      <span className="mt-0.5 text-[10px] text-[#A46C43]">✦</span>
                       {item}
                     </li>
                   ))}
@@ -75,7 +73,7 @@ export const Services = () => (
                   <Link
                     data-testid={`servicos-link-${cat.id}`}
                     to={PAGE_LINKS[cat.id].path}
-                    className="mt-8 inline-flex items-center justify-center gap-2 rounded-full border border-[#B05B4B]/45 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#7F3B2E] transition-colors duration-300 hover:border-[#B05B4B] hover:bg-[#FAF0EE]"
+                    className="mt-8 inline-flex items-center justify-center gap-2 rounded-full border border-[#78162F]/45 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#620D24] transition-colors duration-300 hover:border-[#78162F] hover:bg-[#FCECE7]"
                   >
                     {PAGE_LINKS[cat.id].label}
                     <ArrowRight size={14} />

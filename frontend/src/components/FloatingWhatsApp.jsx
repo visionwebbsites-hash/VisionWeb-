@@ -13,13 +13,13 @@ export const FloatingWhatsApp = ({ serviceCategory = "home" }) => (
   >
     <span
       data-testid="whatsapp-floating-tooltip"
-      className="rounded-full border border-[#ECCEC8] bg-[#FDFBF7]/95 px-4 py-2 text-xs font-semibold text-[#7F3B2E] shadow-lg backdrop-blur-sm transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100"
+      className="rounded-full border border-[#E9C8C2] bg-[#FFF7F2]/95 px-4 py-2 text-xs font-semibold text-[#620D24] shadow-lg backdrop-blur-sm transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100"
     >
       Agende seu horário
     </span>
     <span className="relative flex h-14 w-14 items-center justify-center">
-      <span className="animate-pulse-ring absolute inset-0 rounded-full bg-[#B05B4B]" />
-      <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#B05B4B] text-white shadow-[0_14px_30px_-8px_rgba(176,91,75,0.65)] transition-[transform,background-color] duration-300 group-hover:-translate-y-1 group-hover:bg-[#984A3B]">
+      <span className="animate-pulse-ring absolute inset-0 rounded-full bg-[#78162F]" />
+      <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#78162F] text-white shadow-[0_14px_30px_-8px_rgba(120,22,47,0.65)] transition-[transform,background-color] duration-300 group-hover:-translate-y-1 group-hover:bg-[#580D22]">
         <WhatsAppIcon size={24} />
       </span>
     </span>
