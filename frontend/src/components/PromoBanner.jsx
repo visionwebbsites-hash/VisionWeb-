@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Megaphone } from "lucide-react";
-import { api, API } from "../lib/api";
+import { publicApi, mediaUrl } from "../lib/api";
 
 export const PromoBanner = () => {
   const [banner, setBanner] = useState(null);
 
   useEffect(() => {
-    api
+    publicApi
       .get("/banners/active")
       .then((res) => setBanner(res.data.items?.[0] || null))
       .catch(() => setBanner(null));
@@ -22,7 +22,7 @@ export const PromoBanner = () => {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-4 px-4 py-4 sm:px-6 lg:px-8">
         {banner.image_url && (
           <img
-            src={`${API.replace(/\/api$/, "")}${banner.image_url}`}
+            src={mediaUrl(banner.image_url)}
             alt={banner.title}
             className="h-14 w-14 rounded-full border border-[#E9C8C2] object-cover"
             loading="lazy"
