@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, MapPin, X } from "lucide-react";
-import { api, API } from "../lib/api";
+import { publicApi, mediaUrl, loadPublicGallery } from "../lib/gallery";
 import { ADDRESS, SERVICES, trackWhatsAppConversion, waLinkForCategory } from "../data/site";
 import { Seo } from "../components/Seo";
 import { Header } from "../components/Header";
@@ -9,8 +9,6 @@ import { Footer } from "../components/Footer";
 import { FinalCta } from "../components/FinalCta";
 import { Reveal } from "../components/Reveal";
 import { WhatsAppIcon } from "../components/WhatsAppIcon";
-
-const BASE = API.replace(/\/api$/, "");
 
 const CATEGORY_PAGES = [
   { path: "/cabelos", label: "Cabelos" },
@@ -21,7 +19,7 @@ const CATEGORY_PAGES = [
   { path: "/estetica", label: "Estética Corporal" },
 ];
 
-const isIllustrative = (media) => (media?.filename || "").startsWith("ilustrativa-ia-");
+const isIllustrative = (media) => media?.illustrative === true || (media?.filename || "").startsWith("ilustrativa-ia-");
 const photoAlt = (media, index, title) => isIllustrative(media)
   ? `${title} — imagem ilustrativa gerada por IA`
   : `${title} — trabalho ${index + 1} realizado na Senhorita M, Santa Mônica, Florianópolis`;
@@ -48,7 +46,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
       : null;
   const featuredImage = items.find((item) => item.featured);
   const highlightImage = featuredImage?.url
-    ? `${BASE}${featuredImage.url}`
+    ? mediaUrl(featuredImage.url, featuredImage.updated_at)
     : staticHighlightImage;
   const galleryItems = items.filter((item) => !item.featured);
   const bookLink = waLinkForCategory(category);
@@ -65,10 +63,15 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
     setLoadError(false);
     const load = async (attempt = 0) => {
       try {
-        const res = await api.get(`/media?category=${category}`, { signal: controller.signal, timeout: 35000 });
-        if (disposed) return;
-        setItems(res.data.items || []);
-        setLoading(false);
+        await loadPublicGallery(category, {
+          signal: controller.signal,
+          onItems: (photos) => {
+            if (disposed) return;
+            setItems(photos);
+            setLoading(false);
+            setLoadError(false);
+          },
+        });
       } catch {
         if (disposed) return;
         if (attempt < 2) {
@@ -80,7 +83,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
       }
     };
     load();
-    api.get(`/videos?category=${category}`, { signal: controller.signal }).then((res) => { if (!disposed) setVideos(res.data.items || []); }).catch(() => {});
+    publicApi.get(`/videos?category=${category}`, { signal: controller.signal }).then((res) => { if (!disposed) setVideos(res.data.items || []); }).catch(() => {});
     return () => {
       disposed = true;
       clearTimeout(retryTimer);
@@ -212,7 +215,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
                     aria-label={`Ampliar foto ${i + 1} de ${title}`}
                   >
                     <img
-                      src={`${BASE}${m.url}${m.updated_at ? `?v=${encodeURIComponent(m.updated_at)}` : ""}`}
+                      src={mediaUrl(m.url, m.updated_at)}
                       alt={photoAlt(m, i, title)}
                       className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                       loading="lazy"
@@ -302,7 +305,7 @@ export default function CategoryPage({ category, serviceId, path, title, seoTitl
             </button>
           )}
           <img
-            src={`${BASE}${galleryItems[lightbox].url}`}
+            src={mediaUrl(galleryItems[lightbox].url, galleryItems[lightbox].updated_at)}
             alt={photoAlt(galleryItems[lightbox], lightbox, title)}
             className="max-h-[85vh] max-w-full rounded-xl object-contain"
             onClick={(e) => e.stopPropagation()}
